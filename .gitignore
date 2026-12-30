@@ -7,8 +7,9 @@ model/out/
 dist/
 dist.zip
 
-# copies from before the project was on GitHub
+# copies from before the project was on GitHub, and the team's own papers
 old/
+team/
 
 __pycache__/
 *.pyc

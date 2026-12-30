@@ -1,0 +1,32 @@
+# Puts Sooi online as a free static site on Render: the front page at the top, the app in app/.
+services:
+  - type: web
+    name: sooi
+    runtime: static
+    buildCommand: python3 tools/pack.py
+    staticPublishPath: ./dist
+    buildFilter:
+      ignoredPaths:
+        - "**/*.md"
+        - docs/**
+        - tests/**
+        - model/**
+        - data/**
+        - results/**
+    headers:
+      # The first two let the counter use several processor cores from the first visit.
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: same-origin
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

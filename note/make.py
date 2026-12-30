@@ -25,7 +25,7 @@ RESULTS = [
     ("15 drawn one-minute videos", "Her speed was <b>4.1%</b> off on average, worst 19%"),
 ]
 LIMITS = [
-    (f"<b>Real cloth.</b> {a.cloths} cloths so far. That is still few." if a.cloths else "<b>Real cloth.</b> Right counts come from one shawl, one satin daisy and four small pieces seen on the web. Other embroidery mostly gets no price. Next: 10 new cloths counted by hand. The app keeps every result, good or bad."),
+    (f"<b>Real cloth.</b> {a.cloths} cloths so far. That is still few." if a.cloths else "<b>Real cloth.</b> Right counts come from one shawl, one satin daisy and four small pieces seen on the web, marked by eye on enlarged photos by an AI assistant. Other embroidery mostly gets no price. Next: 10 new cloths counted by hand."),
     "<b>Kinds of stitch.</b> Straight stitches that can be seen one by one, as in phulkari. Not chain stitch, knots or beads.",
     "<b>Packed stitches.</b> Mostly no price. It asks for a photo of the back, tried so far on one shawl. She can also count by tapping.",
     "<b>Two strands.</b> One stitch sewn with two strands can show as two lines. In satin stitch the app asks. Elsewhere she removes one.",

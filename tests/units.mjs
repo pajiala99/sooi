@@ -114,4 +114,9 @@ await later("a part far larger than one petal is not looked at", async () => { c
 await later("a flower she only tapped, or a blurred photo, is never given to the thread reader", async () => { const no = () => { throw new Error("it was asked"); }, j = { flag: "ok", marks: [], width: 10 }; assert.equal(await K.second(j, 1, null, 9, 9, null, { x: 0, y: 0 }, no), j); assert.equal(await K.second(j, 1, null, 9, 9, { data: [] }, { x: 0, y: 0 }, no), j); for (const flag of ["blur", "far"]) { const b = { ...j, flag }; assert.equal(await K.second(b, 1, null, 9, 9, { drawn: true, data: [] }, { x: 0, y: 0 }, no), b); } });
 const samples = await import("../samples/index.js");
 test("every label the run guide names is really on the screen", () => { const names = [...read("shared/words.js").matchAll(/([A-Za-z0-9]+): \[/g)].map((m) => W.words?.[m[1]]?.[0] ?? W.t(m[1])).concat([...samples.SAMPLES, samples.BACK].map((q) => q.name.en)); for (const [, b] of read("HOW_TO_RUN.md").matchAll(/\*\*([^*]+)\*\*/g)) assert.ok(names.includes(b.replace(/\.$/, "")), "not on the screen: " + b); });
+test("the front page, the README and the tech note give the same figures, and the front page's sum is the app's", () => {
+  const plain = (f) => read(f).replace(/<\/?(b|small|span|a|div)\b[^>]*>/g, "").replace(/\s+/g, " "), site = plain("site/index.html"), F = JSON.parse(read("site/flower.json")), p = P.price(F.count, F.perMin); assert.equal(F.marks.length, F.count); assert.equal(F.ask, p.ask);
+  for (const v of [`${F.count} stitches ÷ ${F.perMin} a minute`, P.clock(p.minutes), P.rs(p.base, 2), P.rs(p.full, 2), P.rs(p.ask)]) assert.ok(site.includes(v), "front page: " + v);
+  for (const f of ["site/index.html", "README.md", "note/make.py"]) for (const v of ["241", "252", "7.0%", "5.5%", "36 of 37 and 36 of 38", "336", "286", "5.0%", "12.7%", "4.1%", "843,027", "302,555", "1.7 MB", "0.6 MB"]) assert.ok(plain(f).includes(v), `${f}: ${v}`);
+});
 console.log(`${n} checks passed`);

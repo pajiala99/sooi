@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sooi · a meter for handwork</title>
+<meta name="description" content="Sooi counts the stitches in a photo of hand embroidery, takes the maker's own sewing speed, and tells her the least to ask for.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sooi">
+<meta property="og:title" content="Sooi: a meter for handwork">
+<meta property="og:description" content="It counts the stitches in a photo of hand embroidery, takes the maker's own sewing speed, and tells her the least to ask for.">
+<!-- share -->
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="preload" href="../shared/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";src:url(../shared/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(../shared/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --paper:#FAF8F5; --surface:#FFFFFF; --line:#E7E2DA; --line2:#D6CFC4; --ink:#1B1A17; --ink2:#5B5750; --ink3:#736E66; --btn:#16181D;
+  --brand:#7A1F3A; --deep:#4B1526; --gold:#E9B357; --ok:#1E7B4F; --ok-tint:#E8F3EC; --lilac:#EEEAF6; --lilac-line:#DDD6EC;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Noto Sans Devanagari","Kohinoor Devanagari",-apple-system,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--paper);scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:8px;font-weight:500;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--surface);transition:background .15s ease-out;white-space:nowrap}
+.btn:hover{background:#F4F1EC}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.primary:hover{background:#2A2D33}
+.kicker{font-size:14px;font-weight:500;color:var(--ink2);letter-spacing:.02em;margin-bottom:10px}
+.sample{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--ink2);border:1px solid var(--line2);border-radius:5px;padding:0 6px;line-height:18px;background:var(--surface);vertical-align:2px}
+
+nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,245,.96);border-bottom:1px solid transparent;transition:border-color .15s ease-out}
+nav.top.scrolled{border-bottom-color:var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:32px;height:68px}
+.wordmark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.wordmark img{display:block;width:34px;height:34px}
+.wordmark b{font:600 25px/1 var(--serif);letter-spacing:-.02em}
+.wordmark span{font-size:17px;color:var(--ink2)}
+nav.top .links{display:flex;gap:26px;margin-left:auto}
+nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weight:500}
+nav.top .links a:hover{color:var(--ink)}
+
+.hero{padding:40px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:56px;align-items:start}
+.hero .wrap>div:first-child{padding-top:44px}
+.hero h1{font:600 60px/1.06 var(--serif);letter-spacing:-.025em;max-width:11ch}
+.hero p.sub{font-size:19px;line-height:1.6;color:var(--ink2);margin:22px 0 32px;max-width:44ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .note{margin-top:28px;font-size:14px;color:var(--ink3)}
+.figure{display:grid;gap:16px;margin:0}
+.shot{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#2a2622}
+.shot img,.shot svg{display:block;width:100%;height:auto}
+.shot svg{position:absolute;inset:0;height:100%}
+.shot g line{opacity:0;stroke-linecap:round}
+.shot g.on line{opacity:1}
+.pill{position:absolute;left:14px;top:14px;background:rgba(22,24,29,.82);color:#fff;border-radius:8px;padding:8px 13px;font-weight:600;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pill small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.again{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:0;border-radius:8px;background:rgba(255,255,255,.94);color:var(--ink);font:500 14px var(--sans);cursor:pointer}
+.again svg{position:static;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.result{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.adds,.ask{border-radius:10px;padding:16px 18px}
+.adds{background:var(--surface);border:1px solid var(--line);font-size:14px;display:grid;gap:7px;align-content:center;margin:0}
+.adds div{display:flex;justify-content:space-between;gap:14px}
+.adds dt{color:var(--ink2)}
+.adds dd{margin:0;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ask{background:var(--deep);color:#fff}
+.ask span{display:block;color:#EBD3DA;font-size:14px}
+.ask .sample{font-style:normal;margin-left:6px;color:#EBD3DA;border-color:#8A5264;background:none}
+.ask b{display:block;font:600 46px/1.05 var(--serif);letter-spacing:-.03em;margin-top:4px;font-variant-numeric:lining-nums}
+.ask b small{font-size:18px;font-weight:500;letter-spacing:0;color:#EBD3DA}
+.wait{opacity:0}
+.adds div,.ask{transition:opacity .35s ease-out}
+
+section.block{padding:88px 0}
+section.block.alt{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.block h2{font:600 40px/1.15 var(--serif);letter-spacing:-.02em;max-width:24ch}
+.block p.lede{font-size:18px;color:var(--ink2);max-width:62ch;margin:16px 0 0}
+.tryhead{display:flex;gap:48px;align-items:flex-end;justify-content:space-between}
+.qr{flex:none;display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:14px 20px 14px 14px;font-size:14px;line-height:1.5;color:var(--ink2);max-width:290px}
+.qr div{width:112px;height:112px;background:#fff;padding:6px;border-radius:6px;flex:none}
+.qr svg{display:block;width:100%;height:100%}
+.qr b{display:block;color:var(--ink);font-weight:600}
+.tour{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:n}
+.tour a{display:block;height:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color .15s ease-out}
+.tour a:hover{border-color:#B9AFA1}
+.tour a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tour img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--line);background:#EFEAE3}
+.tour span{display:block;padding:16px 20px 20px}
+.tour h3{font:600 21px/1.3 var(--serif);letter-spacing:-.01em}
+.tour h3:before{counter-increment:n;content:counter(n);font:500 14px var(--sans);color:var(--brand);margin-right:10px;vertical-align:2px}
+.tour p{color:var(--ink2);font-size:15px;margin-top:4px}
+
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 36px;margin-top:44px}
+.num b{display:block;font:600 52px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums;white-space:nowrap}
+.num b small{font-size:26px;letter-spacing:-.01em}
+.num span{display:block;margin-top:12px;color:var(--ink2)}
+.num a{font-size:14px;color:var(--ink3)}
+.after{margin-top:36px;color:var(--ink2);max-width:76ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.step{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:0}
+.step .n{font-weight:500;font-size:14px;color:var(--brand);letter-spacing:.04em}
+.step h3{font:600 24px var(--serif);margin:6px 0 8px}
+.step p{margin:0 0 18px;color:var(--ink2)}
+.mini{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px;display:grid;gap:8px;align-content:start}
+.mini div{display:flex;justify-content:space-between;gap:12px}
+.mini div b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini .good{color:var(--ok);background:var(--ok-tint);border-radius:6px;padding:4px 9px;font-weight:500;font-size:13px;justify-self:start}
+.mini .total{border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.mini .total b{font-weight:600}
+.beats{position:relative;display:block!important;height:16px;margin:8px 0 0;border-bottom:2px solid var(--line2)}
+.beats i{position:absolute;bottom:-6px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#D99A00}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin:36px 0 0;padding:0;list-style:none}
+.limits li{border-top:1px solid var(--line);padding:18px 0;color:var(--ink2)}
+.limits b{display:block;color:var(--ink);font-weight:600}
+.tech{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px;margin-top:40px}
+.tech h3{font:600 22px var(--serif);margin-bottom:12px}
+.tech ul{margin:0;padding-left:18px;color:var(--ink2)}
+.tech li{margin:0 0 10px}
+.tech li b{color:var(--ink);font-weight:600}
+footer{padding:48px 0 64px;border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
+footer .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px}
+footer p{margin:0 0 8px}
+footer .small{color:var(--ink3)}
+
+@media (max-width:1080px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+  .hero .wrap>div:first-child{padding-top:16px}
+  .hero h1{font-size:46px}
+  .steps,.tech,.limits,footer .row{grid-template-columns:minmax(0,1fr)}
+  .step{display:block}
+  .tour,.nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav.top .links,.qr{display:none}
+  nav.top .btn{margin-left:auto}
+}
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  nav.top .wrap{gap:16px;height:60px}
+  nav.top .btn{padding:0 14px}
+  .hero{padding:4px 0 44px}
+  .hero h1{font-size:42px}
+  .hero p.sub{font-size:18px;margin:18px 0 26px}
+  .ctas .btn{flex:1 1 auto;justify-content:center}
+  .result,.tour,.nums{grid-template-columns:minmax(0,1fr)}
+  .tour{gap:16px}
+  .tour a{display:grid;grid-template-columns:116px minmax(0,1fr)}
+  .tour img{height:100%;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+  .tour img[src$="price.jpg"],.tour img[src$="group.jpg"],.tour img[src$="own.jpg"]{object-position:0 0}
+  .tour span{padding:14px 16px}
+  .tour h3{font-size:19px}
+  section.block{padding:60px 0}
+  .block h2{font-size:32px}
+  .block p.lede{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+/* the picture that a messenger shows next to the link */
+.share nav.top,.share .ctas,.share .hero .note,.share main>section,.share footer,.share .again,.share .adds{display:none}
+.share .wrap{max-width:none;padding:0 56px}.share .hero{padding:0}.share .hero .wrap{height:630px;align-items:center;gap:48px;grid-template-columns:minmax(0,1fr) 520px}.share .hero .wrap>div:first-child{padding:0}.share .hero h1{font-size:68px}.share .result{grid-template-columns:1fr}.share p.sub{margin-bottom:0}
+</style>
+</head>
+<body>
+<nav class="top" id="nav"><div class="wrap">
+  <a class="wordmark" href="#top" aria-label="Sooi, top of the page"><img src="../icons/icon.svg" alt=""><b>Sooi</b><span lang="hi">सुई</span></a>
+  <div class="links"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#tested">What we tested</a><a href="#limits">Limits</a><a href="#tech">Tech note</a></div>
+  <a class="btn primary" href="../" style="height:40px">Open the app</a>
+</div></nav>
+
+<main id="top">
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>A meter for handwork</h1>
+    <p class="sub">A woman who embroiders at home is paid by the flower, and nobody knows how many hours are in it. Sooi counts the stitches in a photo, takes her own sewing speed, and tells her the least to ask for.</p>
+    <div class="ctas"><a class="btn primary" href="../#/tour">Take the three-minute tour</a><a class="btn" href="../">Open the app</a></div>
+    <p class="note">Runs in the browser, on a phone or a laptop. No login. Photos stay on the phone.</p>
+  </div>
+  <figure class="figure">
+    <div class="shot">
+      <img src="../samples/flower-1.jpg" width="1211" height="908" alt="One flower on an embroidered shawl from Punjab. Sooi has drawn a white line on each stitch it found, 53 in all.">
+      <svg id="lines" viewBox="0 0 1211 908" aria-hidden="true"></svg>
+      <div class="pill" aria-hidden="true"><span id="n">53</span><small>stitches</small></div>
+      <button class="again" id="again" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg>Count again</button>
+    </div>
+    <div class="result">
+      <dl class="adds" id="adds">
+        <div><dt>53 stitches ÷ 5 a minute</dt><dd>10 min 36 s</dd></div>
+        <div><dt>At the lowest legal wage</dt><dd>₹11.45</dd></div>
+        <div><dt>With 20% added</dt><dd>₹13.74</dd></div>
+      </dl>
+      <div class="ask" id="ask"><span>Ask for at least <i class="sample">SAMPLE</i></span><b>₹14 <small>a flower</small></b></div>
+    </div>
+  </figure>
+</div></header>
+
+<section class="block alt" id="try"><div class="wrap">
+  <div class="tryhead">
+    <div><div class="kicker">Three minutes</div><h2>Try every part of it.</h2><p class="lede">Each card opens the app at that step, with a sample photo already in it. The stitches are counted on your own device while you watch.</p></div>
+    <div class="qr" id="qr" hidden><div></div><p><b>On your phone</b>Scan this with the camera to open the app.</p></div>
+  </div>
+  <ol class="tour">
+    <li><a href="../#/tour/1"><img src="pics/count.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Count the stitches</h3><p>One flower on a real shawl, one white line on each stitch. Tap a wrong line to take it away.</p></span></a></li>
+    <li><a href="../#/tour/2"><img src="pics/speed.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Measure her speed</h3><p>One minute of sewing becomes stitches a minute. This sample video is drawn.</p></span></a></li>
+    <li><a href="../#/tour/3"><img src="pics/price.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Get the price</h3><p>The least to ask for, read aloud in Hindi or English. Type an offer and see what it pays for a day.</p></span></a></li>
+    <li><a href="../#/tour/4"><img src="pics/proof.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Show the trader</h3><p>A picture with every stitch marked. He can count the lines himself.</p></span></a></li>
+    <li><a href="../#/tour/5"><img src="pics/tight.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>See it say no</h3><p>These threads lie too close to tell apart, so it gives no price.</p></span></a></li>
+    <li><a href="../#/tour/6"><img src="pics/back.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Turn the cloth over</h3><p>On the back each stitch is one short dash. Sooi counts those instead.</p></span></a></li>
+    <li><a href="../#/tour/7"><img src="pics/satin.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Count satin stitch</h3><p>Draw a line around one petal. A second network counts it thread by thread.</p></span></a></li>
+    <li><a href="../#/tour/8"><img src="pics/group.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Open a group's orders</h3><p>What each order really pays for a day of work. The orders are invented.</p></span></a></li>
+    <li><a href="../#/tour/9"><img src="pics/own.jpg" width="760" height="570" loading="lazy" alt=""><span><h3>Use your own cloth</h3><p>A kurta, a dupatta, a cushion cover. If it can't tell the stitches apart, it says so.</p></span></a></li>
+  </ol>
+</div></section>
+
+<section class="block" id="problem"><div class="wrap">
+  <div class="kicker">The problem</div>
+  <h2>She is paid by the flower. The law counts by the hour.</h2>
+  <p class="lede">Women in Punjab embroider phulkari at home. A trader offers a rate for each flower, and neither of them knows what that comes to for a day of work.</p>
+  <div class="nums">
+    <div class="num"><b>₹3 to ₹16</b><span>is what one flower pays in Patiala.</span><a href="https://ruralindiaonline.org/article/in-patiala-the-thriving-craft-of-phulkari" rel="noopener">People's Archive of Rural India, 2024</a></div>
+    <div class="num"><b>₹519</b><span>is the lowest legal wage for a day in Punjab, for unskilled work, since 1 May 2026.</span><a href="https://labourcodesadvisor.com/minimum-wages/punjab/" rel="noopener">Punjab minimum wages</a></div>
+    <div class="num"><b>₹10</b><span>a flower is about where the line lies. At 50 flowers a day, anything less is below the legal wage.</span></div>
+  </div>
+  <p class="after">The accepted way to check a rate is to time at least five women by hand for every design (<a href="https://www.ethicaltrade.org/sites/default/files/shared_resources/setting_fair_piece_rates_for_homeworkers.pdf" rel="noopener">Ethical Trading Initiative</a>). Sooi needs one photo and one minute, and leaves a picture that anyone can count again.</p>
+</div></section>
+
+<section class="block alt" id="how"><div class="wrap">
+  <div class="kicker">How it works</div>
+  <h2>Count it, time it, price it.</h2>
+  <div class="steps">
+    <div class="step"><div class="n">01</div><h3>Count</h3><p>A small neural network marks the middle, direction and length of each stitch, then counts a second time in a different way. If the two are far apart it asks her to check. If it can't tell the stitches apart, there is no price.</p>
+      <div class="mini"><div>Lines drawn on the photo<b>53</b></div><div>Second count<b id="second">55</b></div><span class="good">Two separate counts agree</span></div></div>
+    <div class="step"><div class="n">02</div><h3>Time</h3><p>She films one minute of sewing. Sooi lays up to 26 pictures from it over each other, finds the stitches that are new, and sees when each one came. She can also tap along while she sews.</p>
+      <div class="mini"><div>New stitches in the minute<b id="fresh">5</b></div><div class="beats" id="beats" aria-hidden="true"></div><div style="color:var(--ink3);font-size:13px"><span>0 s</span><span>60 s</span></div></div></div>
+    <div class="step"><div class="n">03</div><h3>Price</h3><p>Stitches divided by her speed gives the time. That time at the legal wage, plus the 20% that the Ethical Trading Initiative adds for slower work, is the least to ask for. Anyone can check it on a calculator.</p>
+      <div class="mini"><div>53 ÷ 5 a minute<b>10 min 36 s</b></div><div>× ₹64.83 an hour × 1.2<b>₹13.74</b></div><div class="total">Ask for at least<b>₹14</b></div></div></div>
+  </div>
+</div></section>
+
+<section class="block" id="tested"><div class="wrap">
+  <div class="kicker">What we tested</div>
+  <h2>How close it gets, and where it gives up.</h2>
+  <p class="lede">Drawn photos and videos are made by our own code, which knows where it put every stitch. The real photos are from Wikimedia Commons and the Met Museum, counted by eye.</p>
+  <div class="nums">
+    <div class="num"><b>241 <small>of 252</small></b><span>stitches on one real shawl, in five places. The average miss is 7.0%. We chose settings on this shawl, so it is not a fair test.</span></div>
+    <div class="num"><b>8 <small>of 10</small></b><span>petals of a satin flower it had never seen, with a line drawn around each. The average miss is 5.5%. The other two got no number.</span></div>
+    <div class="num"><b>11 <small>of 11</small></b><span>pictures that must not get a price got none: packed stitches, print, stripes, wood grain, a cloth too far away.</span></div>
+    <div class="num"><b>5.0%</b><span>is the average miss on clear drawn photos of patterns like the shawl, and 12.7% on other patterns. 286 of 336 got a price.</span></div>
+    <div class="num"><b>4.1%</b><span>is the average miss in her speed, on 15 drawn one-minute videos.</span></div>
+    <div class="num"><b>0 <small>of 10</small></b><span>photos of other people's embroidery got a price from the photo alone. With a line around one petal, two were counted: 36 of 37 and 36 of 38.</span></div>
+  </div>
+</div></section>
+
+<section class="block alt" id="limits"><div class="wrap">
+  <div class="kicker">Current limits</div>
+  <h2>What to know before you trust a number.</h2>
+  <ul class="limits">
+    <li><b>Real cloth</b>Right counts come from one shawl, one satin flower and four small pieces, marked by eye on enlarged photos by an AI assistant. Most other embroidery gets no price.</li>
+    <li><b>Kinds of stitch</b>It reads straight stitches that can be seen one by one, as in phulkari. It does not count chain stitch, knots or beads.</li>
+    <li><b>Packed stitches</b>These mostly get no price. It asks for a photo of the back, or she counts by tapping.</li>
+    <li><b>Video</b>Her speed has been read on drawn videos. Fourteen real ones from the web, none of them filmed the way the app asks, got no speed.</li>
+    <li><b>Phones</b>It runs in Chrome and in Safari's engine on a laptop. It has not been timed on a cheap phone.</li>
+    <li><b>The price</b>It is the least the law allows for her time. Thread, cloth and skill come on top.</li>
+  </ul>
+</div></section>
+
+<section class="block" id="tech"><div class="wrap">
+  <div class="kicker">Tech note</div>
+  <h2>Our own two networks, inside the phone's browser.</h2>
+  <div class="tech">
+    <div><h3>Data used</h3><ul>
+      <li><b>To teach it:</b> 158,000 pictures of embroidery and 6,000 satin petals, all drawn by our own code. We found no public set of hand embroidery with every stitch marked.</li>
+      <li><b>To test it:</b> real photos with open licences, and drawn ones it had never seen.</li>
+      <li><b>From her:</b> photos stay on the phone. A count she corrects is kept for teaching only if she agrees.</li>
+    </ul></div>
+    <div><h3>AI model and API</h3><ul>
+      <li><b>The counter:</b> a U-Net we trained from zero on a laptop, 843,027 parameters, 1.7 MB.</li>
+      <li><b>The thread reader:</b> 302,555 parameters, 0.6 MB, for satin stitch inside a line she draws.</li>
+      <li><b>No API is needed.</b> Both run in the browser with ONNX Runtime Web, and keep working without internet.</li>
+    </ul></div>
+  </div>
+  <div class="ctas" style="margin-top:32px"><a class="btn" href="../note/Sooi_Tech_Note.pdf">Read the one-page tech note (PDF)</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div class="row">
+  <div><p>Built by Aahuti Chawla, Hardik Pajiala and Daksh Sharma, team Lightfos, Thapar Institute of Engineering and Technology, Patiala, for Bharat AI Launchpad 2027.</p><p>Sooi (सुई) is the Hindi word for needle.</p></div>
+  <p class="small">Photos, cropped and with our lines drawn on them, from Wikimedia Commons under CC BY-SA 4.0: the shawl, front and back, by <a href="https://commons.wikimedia.org/wiki/File:Embroidery_on_a_shawl_from_Punjab_01.jpg" rel="noopener">Kritzolina</a>, the packed stitches by <a href="https://commons.wikimedia.org/wiki/File:Close-up_of_contemporary_Phulkari_embroidery_technique_.jpg" rel="noopener">Sheebamadanloewinger</a>, the satin flower by <a href="https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_41.jpg" rel="noopener">Anastasiya Lvova</a>. <a href="../vendor/LICENSES.txt">Licences of the code we use</a></p>
+</div></div></footer>
+
+<script type="module">
+const $ = (s) => document.querySelector(s), ask = new URLSearchParams(location.search), still = matchMedia("(prefers-reduced-motion: reduce)").matches || ask.has("share"); if (ask.has("share")) document.documentElement.classList.add("share");
+addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+// The lines are the ones the app drew on this photo (site/flower.json, written by tools/front.mjs). They come one after another, around the flower.
+const f = await (await fetch("flower.json")).json(), svg = $("#lines"), tag = (n, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const [q, v] of Object.entries(a)) e.setAttribute(q, v); e.append(...k); return e; };
+const cx = f.marks.reduce((s, m) => s + m[0], 0) / f.marks.length, cy = f.marks.reduce((s, m) => s + m[1], 0) / f.marks.length, line = ([x, y, t, L], a) => { const c = Math.cos(t) * L * 0.4, s = Math.sin(t) * L * 0.4; return tag("line", { x1: x - c, y1: y - s, x2: x + c, y2: y + s, ...a }); };
+const order = [...f.marks].sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx)), all = order.map((m) => tag("g", {}, line(m, { stroke: "#140E0C", "stroke-opacity": 0.6, "stroke-width": 10 }), line(m, { stroke: "#fff", "stroke-width": 5.5 })));
+svg.append(tag("defs", {}, tag("filter", { id: "soft", x: "-20%", y: "-20%", width: "140%", height: "140%" }, tag("feGaussianBlur", { stdDeviation: 14 })), tag("mask", { id: "rest" }, tag("rect", { width: f.w, height: f.h, fill: "#fff" }), tag("g", { filter: "url(#soft)", class: "on" }, ...order.map((m) => line(m, { stroke: "#000", "stroke-width": 62 }))))), tag("rect", { width: f.w, height: f.h, fill: "#140E0C", "fill-opacity": 0.5, mask: "url(#rest)" }), ...all);
+const rows = [...$("#adds").children, $("#ask")], show = (n) => { $("#n").textContent = n; all.forEach((g, i) => g.classList.toggle("on", i < n)); }, done = () => { show(all.length); rows.forEach((r) => r.classList.remove("wait")); $("#again").hidden = still; };
+let turn = 0;
+function play() {
+  const mine = ++turn, t0 = performance.now(), ms = 2600; $("#again").hidden = true; rows.forEach((r) => r.classList.add("wait")); show(0);
+  const step = (now) => { if (mine !== turn) return; const u = Math.min(1, Math.max(0, now - t0) / ms); show(Math.round(all.length * u)); if (u < 1) return requestAnimationFrame(step); rows.forEach((r, i) => setTimeout(() => mine === turn && r.classList.remove("wait"), 250 + i * 420)); setTimeout(() => { if (mine === turn) $("#again").hidden = false; }, 250 + rows.length * 420); };
+  requestAnimationFrame(step); setTimeout(() => { if (mine === turn && $("#n").textContent !== String(all.length)) done(); }, ms + 1500);      // a page in the background gets no frames
+}
+still || document.hidden ? done() : play(); $("#again").onclick = play;
+$("#second").textContent = f.second; $("#fresh").textContent = f.beats.length; $("#beats").replaceChildren(...f.beats.map((at) => Object.assign(document.createElement("i"), { style: `left:${(at / 60) * 100}%` })));
+
+const app = new URL("../", location.href).href, local = /^(localhost|127\.|\[?::1|192\.168\.|10\.)/.test(location.hostname) && !ask.has("qr");
+if (!local && innerWidth > 1080) { const s = document.createElement("script"); s.src = "../vendor/qrcode.js"; s.onload = () => { const q = qrcode(0, "M"); q.addData(app); q.make(); $("#qr div").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $("#qr").hidden = false; }; document.head.append(s); }
+// Fetches the app's own copy while the visitor reads, so that it opens at once, works without internet and counts on several processor cores
+if ("serviceWorker" in navigator && !location.pathname.includes("/site/") && !navigator.connection?.saveData) setTimeout(() => navigator.serviceWorker.register("../sw.js").catch(() => {}), 1200);
+</script>
+</body>
+</html>
