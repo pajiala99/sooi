@@ -40,7 +40,7 @@ Only the sentence to be read is sent, never a photo or a name. Don't write the k
 
 https://sooi.onrender.com is a free static site on Render, set up by `render.yaml`. Render runs `python3 tools/pack.py` and serves the folder `dist`: the front page at the top and the app in `app/`. It holds no tests and no training pictures.
 
-A push to GitHub does not change the site by itself. After a push, open the service "sooi" on Render and choose Manual Deploy, then the latest commit. If `render.yaml` itself changed, open the Blueprint "sooi" and choose Manual sync instead. If GitHub is connected to the Render account, this step goes away.
+A push to GitHub does not change the site by itself. After a push, open the service "sooi" on Render and choose Manual Deploy, then the latest commit. If `render.yaml` itself changed, open the Blueprint "sooi" first, choose Manual sync and approve the change. That updates only the settings, so Manual Deploy is still needed. If GitHub is connected to the Render account, this step goes away.
 
 To try the same folder here, with a browser that has never seen it and then with the network cut:
 
