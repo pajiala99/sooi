@@ -1,0 +1,1509 @@
+{
+ "about": "Photos on Wikimedia Commons, looked at and counted inside the browser only: open tests/wide.html?set=open (or back, refuse, sealed) with the server started with --tests. Nothing is kept here but the addresses. area: the piece looked at, in shares of the photo (left, top, width, height). eye: stitches counted by eye by Claude before Sooi counted them; null where no price must come out. On 27 December 2026 twenty photos were chosen from thumbnails and split by chance: \"tune\" was open while round 4 was taught, \"sealed\" was kept out of all teaching and tuning. The counts by eye for it were written down at 17:40, before Sooi had seen the photos. Version 5 then saw them once: nine refused, one priced with 10 marks of 39. That led to the check for thread without marks (version 7), so from then on they are no longer unseen. For the four petals the count is of the threads that can be seen side by side, right to about 4 in 40: nobody can tell from the photo whether two of them are one stitch. ring: a line drawn around the part that was counted. round: the same photos once more, each with a line drawn around one part by Claude on 28 December 2026, the way she would do it, to try the thread reader for threads side by side. It was not taught on any of them. A first trial version of it saw them on the same day, so they are not unseen for the final one.",
+ "site": "https://upload.wikimedia.org/wikipedia/commons/",
+ "files": {
+  "p13": "d/d4/Contemporary_Phulkari_embroidery_in_Rajpura_in_Patiala_district%2C_Punjab.jpg",
+  "p14": "6/62/Close-up_of_contemporary_Phulkari_embroidery_technique_.jpg",
+  "p10": "7/71/Contemporary_Phulkari_design.jpg",
+  "p11": "4/40/Hand_embroidered_phulkari_on_cotton.jpg",
+  "p12": "8/89/Hand_embroidered_Phulkari_from_Punjab%2C_2015.jpg",
+  "p25": "1/1b/Phulkari_Design.jpg",
+  "p26": "2/28/Phoolkari_punjabi_work.jpg",
+  "p40": "c/cb/A_Phulkari_with_traditional_flower_pattern_on_unworked_background.jpg",
+  "S104": "a/a1/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_46.jpg",
+  "S92": "6/68/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_32.jpg",
+  "p19": "b/bf/Intricate_Phulkari_embroidery_for_a_Punjabi_wedding_in_the_US%2C_2019.jpg",
+  "S95": "b/b0/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_35.jpg",
+  "S94": "4/41/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_34.jpg",
+  "E85": "2/29/Silk_threads_used_for_embroidering_Phulkari.jpg",
+  "p7": "4/4d/Phulkaris_textile.jpg",
+  "K13": "1/18/Nakshi_kantha_%28Flower_motif%29.JPG",
+  "S105": "c/cc/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_42.jpg",
+  "p9": "8/8e/Phulkari.jpg",
+  "K33": "8/81/Lotus_motif.JPG",
+  "S102": "2/25/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_44.jpg",
+  "p0": "6/6e/Patiala_Phulkari.jpg",
+  "S87": "e/e5/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_28.jpg",
+  "S97": "0/06/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_37.jpg",
+  "K6": "7/7a/Kantha_embroidery.jpg",
+  "K8": "0/0c/%E0%A6%95%E0%A7%81%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%BE_%E0%A6%9C%E0%A7%87%E0%A6%B2%E0%A6%BE%E0%A6%B0_%E0%A6%A8%E0%A6%95%E0%A6%B6%E0%A6%BF%E0%A6%95%E0%A6%BE%E0%A6%81%E0%A6%A5%E0%A6%BE.jpg",
+  "E87": "4/42/Women_in_Punjab%2C_India_embroidering_using_a_tracing%2C_2015.jpg",
+  "S100": "c/ca/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_41.jpg",
+  "S99": "9/99/%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0_%D0%BC%D0%B0%D1%81%D1%82%D0%B5%D1%80%D0%B8%D1%86%D1%8B_%D0%AF%D1%80%D0%BE%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8_%D0%A8%D0%B0%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B9_%D0%90%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D1%81%D0%B8%D0%B8_40.jpg",
+  "b4": "e/ea/Embroidery_on_a_shawl_from_Punjab_04.jpg",
+  "b5": "6/65/Embroidery_on_a_shawl_from_Punjab_05.jpg",
+  "b6": "e/e3/Embroidery_on_a_shawl_from_Punjab_06.jpg",
+  "b7": "0/03/Embroidery_on_a_shawl_from_Punjab_07.jpg",
+  "b8": "c/ce/Embroidery_on_a_shawl_from_Punjab_08.jpg"
+ },
+ "opened": [
+  "p13",
+  "p14",
+  "p10",
+  "p11",
+  "p12",
+  "p25",
+  "p26",
+  "p40"
+ ],
+ "tune": [
+  "S104",
+  "S92",
+  "p19",
+  "S95",
+  "S94",
+  "E85",
+  "p7",
+  "K13",
+  "S105",
+  "p9"
+ ],
+ "sealed": [
+  "K33",
+  "S102",
+  "p0",
+  "S87",
+  "S97",
+  "K6",
+  "K8",
+  "E87",
+  "S100",
+  "S99"
+ ],
+ "places": [
+  {
+   "set": "open",
+   "name": "green wheel",
+   "file": "p25",
+   "area": [
+    0.324,
+    0.668,
+    0.093,
+    0.0765
+   ],
+   "eye": 48,
+   "use": "one"
+  },
+  {
+   "set": "open",
+   "name": "red wheel, partly under a fold",
+   "file": "p40",
+   "area": [
+    0.318,
+    0.695,
+    0.082,
+    0.066
+   ],
+   "eye": 44,
+   "use": "one"
+  },
+  {
+   "set": "open",
+   "name": "gold square with a sequin",
+   "file": "p10",
+   "area": [
+    0.214,
+    0.2287,
+    0.112,
+    0.16
+   ],
+   "eye": 29,
+   "use": "one"
+  },
+  {
+   "set": "open",
+   "name": "kantha leaf, below",
+   "file": "K13",
+   "area": [
+    0.41,
+    0.264,
+    0.052,
+    0.082
+   ],
+   "eye": 31,
+   "note": "each stitch shows two strands",
+   "use": "one"
+  },
+  {
+   "set": "open",
+   "name": "kantha leaf, left",
+   "file": "K13",
+   "area": [
+    0.31,
+    0.225,
+    0.11,
+    0.04
+   ],
+   "eye": 31,
+   "note": "each stitch shows two strands",
+   "use": "one"
+  },
+  {
+   "set": "open",
+   "name": "blue daisy petal",
+   "file": "S104",
+   "area": [
+    0.631,
+    0.281,
+    0.033,
+    0.047
+   ],
+   "eye": 40,
+   "note": "lines counted; cotton with two strands may be 20 stitches",
+   "use": "one"
+  },
+  {
+   "set": "back",
+   "name": "lines",
+   "file": "b5",
+   "area": [
+    0.33,
+    0.12,
+    0.25,
+    0.375
+   ],
+   "eye": 48,
+   "use": "whole"
+  },
+  {
+   "set": "back",
+   "name": "squares",
+   "file": "b4",
+   "area": [
+    0.62,
+    0.42,
+    0.28,
+    0.42
+   ],
+   "eye": 59,
+   "use": "whole"
+  },
+  {
+   "set": "back",
+   "name": "one flower and its neighbours",
+   "file": "b6",
+   "area": [
+    0.625,
+    0.325,
+    0.21,
+    0.21
+   ],
+   "eye": 122,
+   "use": "whole"
+  },
+  {
+   "set": "refuse",
+   "name": "reels of thread",
+   "file": "E85",
+   "area": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "set": "refuse",
+   "name": "a pile of folded cloth",
+   "file": "p9",
+   "area": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "one petal, satin stitch",
+   "file": "S102",
+   "area": [
+    0.385,
+    0.708,
+    0.185,
+    0.13
+   ],
+   "eye": 39,
+   "ring": [
+    [
+     0.46415,
+     0.71776
+    ],
+    [
+     0.47622,
+     0.71913
+    ],
+    [
+     0.47586,
+     0.72681
+    ],
+    [
+     0.47293,
+     0.73395
+    ],
+    [
+     0.47256,
+     0.74081
+    ],
+    [
+     0.47,
+     0.74163
+    ],
+    [
+     0.47015,
+     0.7537
+    ],
+    [
+     0.46964,
+     0.75781
+    ],
+    [
+     0.4572,
+     0.75864
+    ],
+    [
+     0.45207,
+     0.7526
+    ],
+    [
+     0.44768,
+     0.74821
+    ],
+    [
+     0.44695,
+     0.73834
+    ],
+    [
+     0.44732,
+     0.7312
+    ],
+    [
+     0.44951,
+     0.72572
+    ],
+    [
+     0.45756,
+     0.72078
+    ]
+   ],
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "one petal, satin stitch",
+   "file": "S99",
+   "area": [
+    0.525,
+    0.138,
+    0.18,
+    0.125
+   ],
+   "eye": 43,
+   "ring": [
+    [
+     0.62416,
+     0.14451
+    ],
+    [
+     0.63227,
+     0.14393
+    ],
+    [
+     0.64077,
+     0.14711
+    ],
+    [
+     0.64463,
+     0.15001
+    ],
+    [
+     0.64447,
+     0.15581
+    ],
+    [
+     0.64308,
+     0.1616
+    ],
+    [
+     0.63845,
+     0.16798
+    ],
+    [
+     0.63459,
+     0.17552
+    ],
+    [
+     0.6284,
+     0.18363
+    ],
+    [
+     0.62377,
+     0.18711
+    ],
+    [
+     0.6145,
+     0.18711
+    ],
+    [
+     0.61373,
+     0.17899
+    ],
+    [
+     0.61566,
+     0.17146
+    ],
+    [
+     0.61604,
+     0.15929
+    ],
+    [
+     0.61836,
+     0.15233
+    ],
+    [
+     0.62222,
+     0.14596
+    ]
+   ],
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "one petal, satin stitch",
+   "file": "S100",
+   "area": [
+    0.23,
+    0.27,
+    0.15,
+    0.12
+   ],
+   "eye": 37,
+   "ring": [
+    [
+     0.2388,
+     0.31755
+    ],
+    [
+     0.24206,
+     0.3144
+    ],
+    [
+     0.24999,
+     0.313
+    ],
+    [
+     0.25698,
+     0.31282
+    ],
+    [
+     0.26491,
+     0.3123
+    ],
+    [
+     0.27144,
+     0.3137
+    ],
+    [
+     0.27797,
+     0.31545
+    ],
+    [
+     0.2845,
+     0.3179
+    ],
+    [
+     0.28683,
+     0.3207
+    ],
+    [
+     0.28543,
+     0.32629
+    ],
+    [
+     0.2817,
+     0.32717
+    ],
+    [
+     0.27867,
+     0.32664
+    ],
+    [
+     0.27797,
+     0.32542
+    ],
+    [
+     0.26864,
+     0.32524
+    ],
+    [
+     0.26211,
+     0.32489
+    ],
+    [
+     0.25652,
+     0.32507
+    ],
+    [
+     0.24719,
+     0.32612
+    ],
+    [
+     0.24299,
+     0.32419
+    ],
+    [
+     0.23973,
+     0.32139
+    ]
+   ],
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "one petal, satin stitch",
+   "file": "S87",
+   "area": [
+    0.51,
+    0.46,
+    0.14,
+    0.16
+   ],
+   "eye": 38,
+   "ring": [
+    [
+     0.56636,
+     0.47644
+    ],
+    [
+     0.57154,
+     0.47529
+    ],
+    [
+     0.57556,
+     0.48105
+    ],
+    [
+     0.57815,
+     0.48642
+    ],
+    [
+     0.58017,
+     0.49409
+    ],
+    [
+     0.58247,
+     0.501
+    ],
+    [
+     0.58304,
+     0.50637
+    ],
+    [
+     0.58563,
+     0.50983
+    ],
+    [
+     0.58506,
+     0.51712
+    ],
+    [
+     0.58304,
+     0.52633
+    ],
+    [
+     0.58247,
+     0.53055
+    ],
+    [
+     0.57125,
+     0.53016
+    ],
+    [
+     0.57067,
+     0.52172
+    ],
+    [
+     0.57038,
+     0.51558
+    ],
+    [
+     0.56837,
+     0.50791
+    ],
+    [
+     0.56549,
+     0.50177
+    ],
+    [
+     0.56521,
+     0.49409
+    ],
+    [
+     0.56406,
+     0.48642
+    ],
+    [
+     0.56549,
+     0.47798
+    ]
+   ],
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "small daisy, 15 petals of about two stitches each",
+   "file": "S97",
+   "area": [
+    0.468,
+    0.42,
+    0.076,
+    0.092
+   ],
+   "eye": 30,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "four loops (chain stitch), which it is not made for",
+   "file": "K8",
+   "area": [
+    0.29,
+    0.115,
+    0.12,
+    0.095
+   ],
+   "eye": 4,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "phulkari, each stitch 3 pixels wide in the photo",
+   "file": "p0",
+   "area": [
+    0.47,
+    0.455,
+    0.055,
+    0.055
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "kantha quilt from too far away",
+   "file": "K6",
+   "area": [
+    0.6,
+    0.25,
+    0.2,
+    0.7
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "kantha lotus, a very small photo",
+   "file": "K33",
+   "area": [
+    0.25,
+    0.25,
+    0.5,
+    0.5
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "set": "sealed",
+   "name": "women sewing",
+   "file": "E87",
+   "area": [
+    0.35,
+    0.4,
+    0.3,
+    0.3
+   ],
+   "eye": null,
+   "use": "one"
+  },
+  {
+   "file": "p25",
+   "name": "green wheel, drawn around",
+   "area": [
+    0.324,
+    0.668,
+    0.093,
+    0.0765
+   ],
+   "ring": [
+    [
+     0.41561,
+     0.70816
+    ],
+    [
+     0.41405,
+     0.71658
+    ],
+    [
+     0.4095,
+     0.72442
+    ],
+    [
+     0.40226,
+     0.73115
+    ],
+    [
+     0.39282,
+     0.73632
+    ],
+    [
+     0.38183,
+     0.73957
+    ],
+    [
+     0.37004,
+     0.74067
+    ],
+    [
+     0.35824,
+     0.73957
+    ],
+    [
+     0.34725,
+     0.73632
+    ],
+    [
+     0.33781,
+     0.73115
+    ],
+    [
+     0.33057,
+     0.72442
+    ],
+    [
+     0.32602,
+     0.71658
+    ],
+    [
+     0.32447,
+     0.70816
+    ],
+    [
+     0.32602,
+     0.69975
+    ],
+    [
+     0.33057,
+     0.69191
+    ],
+    [
+     0.33781,
+     0.68517
+    ],
+    [
+     0.34725,
+     0.68001
+    ],
+    [
+     0.35824,
+     0.67676
+    ],
+    [
+     0.37004,
+     0.67565
+    ],
+    [
+     0.38183,
+     0.67676
+    ],
+    [
+     0.39282,
+     0.68001
+    ],
+    [
+     0.40226,
+     0.68517
+    ],
+    [
+     0.4095,
+     0.69191
+    ],
+    [
+     0.41405,
+     0.69975
+    ]
+   ],
+   "eye": 48,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "p40",
+   "name": "red wheel, partly under a fold, drawn around",
+   "area": [
+    0.318,
+    0.695,
+    0.082,
+    0.066
+   ],
+   "ring": [
+    [
+     0.3344,
+     0.7016
+    ],
+    [
+     0.3467,
+     0.69698
+    ],
+    [
+     0.3672,
+     0.695
+    ],
+    [
+     0.3836,
+     0.69632
+    ],
+    [
+     0.39754,
+     0.70292
+    ],
+    [
+     0.39836,
+     0.7115
+    ],
+    [
+     0.3918,
+     0.7247
+    ],
+    [
+     0.38606,
+     0.7412
+    ],
+    [
+     0.3795,
+     0.7544
+    ],
+    [
+     0.3672,
+     0.76034
+    ],
+    [
+     0.3508,
+     0.76034
+    ],
+    [
+     0.33604,
+     0.75638
+    ],
+    [
+     0.32456,
+     0.7478
+    ],
+    [
+     0.32128,
+     0.73592
+    ],
+    [
+     0.32292,
+     0.72272
+    ],
+    [
+     0.32784,
+     0.7115
+    ]
+   ],
+   "eye": 44,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "p10",
+   "name": "gold square with a sequin, drawn around",
+   "area": [
+    0.214,
+    0.2287,
+    0.112,
+    0.16
+   ],
+   "ring": [
+    [
+     0.22072,
+     0.2351
+    ],
+    [
+     0.2476,
+     0.2367
+    ],
+    [
+     0.3148,
+     0.2447
+    ],
+    [
+     0.3204,
+     0.2527
+    ],
+    [
+     0.31816,
+     0.3247
+    ],
+    [
+     0.32376,
+     0.3567
+    ],
+    [
+     0.31816,
+     0.3759
+    ],
+    [
+     0.298,
+     0.3759
+    ],
+    [
+     0.2588,
+     0.3695
+    ],
+    [
+     0.2252,
+     0.3535
+    ],
+    [
+     0.22184,
+     0.2927
+    ]
+   ],
+   "eye": 29,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "K13",
+   "name": "kantha leaf, below, drawn around",
+   "area": [
+    0.41,
+    0.264,
+    0.052,
+    0.082
+   ],
+   "ring": [
+    [
+     0.43912,
+     0.26892
+    ],
+    [
+     0.44432,
+     0.27056
+    ],
+    [
+     0.449,
+     0.27876
+    ],
+    [
+     0.4516,
+     0.28614
+    ],
+    [
+     0.45524,
+     0.29106
+    ],
+    [
+     0.45888,
+     0.29844
+    ],
+    [
+     0.45836,
+     0.3091
+    ],
+    [
+     0.4568,
+     0.31812
+    ],
+    [
+     0.45368,
+     0.32632
+    ],
+    [
+     0.44744,
+     0.33452
+    ],
+    [
+     0.44224,
+     0.3419
+    ],
+    [
+     0.43184,
+     0.34436
+    ],
+    [
+     0.423,
+     0.3419
+    ],
+    [
+     0.41624,
+     0.3337
+    ],
+    [
+     0.41416,
+     0.3214
+    ],
+    [
+     0.4152,
+     0.30664
+    ],
+    [
+     0.4204,
+     0.29844
+    ],
+    [
+     0.42352,
+     0.29106
+    ],
+    [
+     0.42872,
+     0.28614
+    ],
+    [
+     0.43288,
+     0.27876
+    ],
+    [
+     0.436,
+     0.27138
+    ]
+   ],
+   "eye": 31,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "K13",
+   "name": "kantha leaf, left, drawn around",
+   "area": [
+    0.31,
+    0.225,
+    0.11,
+    0.04
+   ],
+   "ring": [
+    [
+     0.3199,
+     0.231
+    ],
+    [
+     0.343,
+     0.229
+    ],
+    [
+     0.365,
+     0.2318
+    ],
+    [
+     0.3815,
+     0.237
+    ],
+    [
+     0.398,
+     0.247
+    ],
+    [
+     0.4156,
+     0.2514
+    ],
+    [
+     0.409,
+     0.2554
+    ],
+    [
+     0.387,
+     0.2554
+    ],
+    [
+     0.3705,
+     0.2586
+    ],
+    [
+     0.3485,
+     0.2602
+    ],
+    [
+     0.332,
+     0.2578
+    ],
+    [
+     0.321,
+     0.249
+    ],
+    [
+     0.3177,
+     0.239
+    ]
+   ],
+   "eye": 31,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "S104",
+   "name": "blue daisy petal, drawn around",
+   "area": [
+    0.631,
+    0.281,
+    0.033,
+    0.047
+   ],
+   "ring": [
+    [
+     0.6409,
+     0.28523
+    ],
+    [
+     0.6475,
+     0.28429
+    ],
+    [
+     0.65542,
+     0.2857
+    ],
+    [
+     0.65872,
+     0.2904
+    ],
+    [
+     0.66004,
+     0.29416
+    ],
+    [
+     0.65839,
+     0.29886
+    ],
+    [
+     0.6574,
+     0.3045
+    ],
+    [
+     0.65707,
+     0.31014
+    ],
+    [
+     0.65608,
+     0.31625
+    ],
+    [
+     0.65542,
+     0.32095
+    ],
+    [
+     0.65476,
+     0.32424
+    ],
+    [
+     0.64585,
+     0.32424
+    ],
+    [
+     0.6409,
+     0.32142
+    ],
+    [
+     0.63562,
+     0.3186
+    ],
+    [
+     0.6343,
+     0.3092
+    ],
+    [
+     0.63463,
+     0.29745
+    ],
+    [
+     0.63628,
+     0.2904
+    ]
+   ],
+   "eye": 40,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "E85",
+   "name": "reels of thread, drawn around",
+   "area": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ring": [
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.5,
+     0.04
+    ],
+    [
+     0.95,
+     0.05
+    ],
+    [
+     0.96,
+     0.5
+    ],
+    [
+     0.95,
+     0.95
+    ],
+    [
+     0.5,
+     0.96
+    ],
+    [
+     0.05,
+     0.95
+    ],
+    [
+     0.04,
+     0.5
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "p9",
+   "name": "a pile of folded cloth, drawn around",
+   "area": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ring": [
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.5,
+     0.04
+    ],
+    [
+     0.95,
+     0.05
+    ],
+    [
+     0.96,
+     0.5
+    ],
+    [
+     0.95,
+     0.95
+    ],
+    [
+     0.5,
+     0.96
+    ],
+    [
+     0.05,
+     0.95
+    ],
+    [
+     0.04,
+     0.5
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "p0",
+   "name": "phulkari, each stitch 3 pixels wide in the photo, drawn around",
+   "area": [
+    0.47,
+    0.455,
+    0.055,
+    0.055
+   ],
+   "ring": [
+    [
+     0.47275,
+     0.45775
+    ],
+    [
+     0.4975,
+     0.4572
+    ],
+    [
+     0.52225,
+     0.45775
+    ],
+    [
+     0.5228,
+     0.4825
+    ],
+    [
+     0.52225,
+     0.50725
+    ],
+    [
+     0.4975,
+     0.5078
+    ],
+    [
+     0.47275,
+     0.50725
+    ],
+    [
+     0.4722,
+     0.4825
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "K33",
+   "name": "kantha lotus, a very small photo, drawn around",
+   "area": [
+    0.25,
+    0.25,
+    0.5,
+    0.5
+   ],
+   "ring": [
+    [
+     0.275,
+     0.275
+    ],
+    [
+     0.5,
+     0.27
+    ],
+    [
+     0.725,
+     0.275
+    ],
+    [
+     0.73,
+     0.5
+    ],
+    [
+     0.725,
+     0.725
+    ],
+    [
+     0.5,
+     0.73
+    ],
+    [
+     0.275,
+     0.725
+    ],
+    [
+     0.27,
+     0.5
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "K6",
+   "name": "kantha quilt from too far away, drawn around",
+   "area": [
+    0.6,
+    0.25,
+    0.2,
+    0.7
+   ],
+   "ring": [
+    [
+     0.61,
+     0.285
+    ],
+    [
+     0.7,
+     0.278
+    ],
+    [
+     0.79,
+     0.285
+    ],
+    [
+     0.792,
+     0.6
+    ],
+    [
+     0.79,
+     0.915
+    ],
+    [
+     0.7,
+     0.922
+    ],
+    [
+     0.61,
+     0.915
+    ],
+    [
+     0.608,
+     0.6
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "E87",
+   "name": "women sewing, drawn around",
+   "area": [
+    0.35,
+    0.4,
+    0.3,
+    0.3
+   ],
+   "ring": [
+    [
+     0.365,
+     0.415
+    ],
+    [
+     0.5,
+     0.412
+    ],
+    [
+     0.635,
+     0.415
+    ],
+    [
+     0.638,
+     0.55
+    ],
+    [
+     0.635,
+     0.685
+    ],
+    [
+     0.5,
+     0.688
+    ],
+    [
+     0.365,
+     0.685
+    ],
+    [
+     0.362,
+     0.55
+    ]
+   ],
+   "eye": null,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "K8",
+   "name": "four loops (chain stitch), which it is not made for, drawn around",
+   "area": [
+    0.29,
+    0.115,
+    0.12,
+    0.095
+   ],
+   "ring": [
+    [
+     0.296,
+     0.11975
+    ],
+    [
+     0.35,
+     0.1188
+    ],
+    [
+     0.404,
+     0.11975
+    ],
+    [
+     0.4052,
+     0.1625
+    ],
+    [
+     0.404,
+     0.20525
+    ],
+    [
+     0.35,
+     0.2062
+    ],
+    [
+     0.296,
+     0.20525
+    ],
+    [
+     0.2948,
+     0.1625
+    ]
+   ],
+   "eye": 4,
+   "set": "round",
+   "use": "flower"
+  },
+  {
+   "file": "S97",
+   "name": "small daisy, 15 petals of about two stitches each, drawn around",
+   "area": [
+    0.468,
+    0.42,
+    0.076,
+    0.092
+   ],
+   "ring": [
+    [
+     0.4718,
+     0.4246
+    ],
+    [
+     0.506,
+     0.42368
+    ],
+    [
+     0.5402,
+     0.4246
+    ],
+    [
+     0.54096,
+     0.466
+    ],
+    [
+     0.5402,
+     0.5074
+    ],
+    [
+     0.506,
+     0.50832
+    ],
+    [
+     0.4718,
+     0.5074
+    ],
+    [
+     0.47104,
+     0.466
+    ]
+   ],
+   "eye": 30,
+   "set": "round",
+   "use": "flower"
+  }
+ ]
+}

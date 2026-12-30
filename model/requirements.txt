@@ -1,0 +1,7 @@
+# Only for drawing pictures, teaching and testing the networks. The app itself needs nothing.
+numpy
+opencv-python-headless
+torch
+onnx
+onnxruntime
+scipy

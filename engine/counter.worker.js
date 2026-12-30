@@ -1,0 +1,59 @@
+// Runs the network away from the page, so the screen never freezes while it counts.
+// One request at a time: two overlapping runs on one onnxruntime-web session never finish, so every request waits in line.
+importScripts("../vendor/ort.wasm.min.js");
+const here = new URL("../", self.location.href).href, v = self.location.search, setup = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+let rules = null, session = null, side = null, reader = null, line = Promise.resolve();
+
+async function ready() {
+  rules ||= await import(here + "engine/count.js" + v);
+  if (session) return;
+  const cores = self.navigator?.hardwareConcurrency || 1;
+  ort.env.wasm.wasmPaths = here + "vendor/"; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, cores - 1)) : 1;
+  session = await ort.InferenceSession.create(here + "engine/model/counter.onnx" + v, setup);
+}
+
+// Threads that lie side by side are read by a second, smaller network. It is fetched the first time she draws around a part herself.
+async function read(data, rest, N) { reader ||= await ort.InferenceSession.create(here + "engine/model/rows.onnx" + v, setup); return (await reader.run({ strip: new ort.Tensor("float32", data, [1, 3, 24, N]), rest: new ort.Tensor("float32", rest, [1, 2, N]) })).answer.data; }
+
+// Photo pixels (RGBA) at scale s, as the network wants them: red, green and blue pictures one after another, 0 to 1, both sides a multiple of 16.
+// box: only this piece of the photo.
+function shrink(px, stride, s, box) {
+  const { x: x0, y: y0, w, h } = box, W = Math.max(16, Math.round(w * s)), H = Math.max(16, Math.round(h * s)), PW = (W + 15) & ~15, PH = (H + 15) & ~15, out = new Float32Array(3 * PW * PH), plan = (n, N) => {
+    const r = n / N, from = [], wt = [];
+    for (let i = 0; i < N; i++) {
+      const f = [], v = [];
+      if (r > 1) { const a = i * r, b = Math.min(n, (i + 1) * r); for (let k = Math.floor(a); k < Math.ceil(b - 1e-9); k++) { f.push(k); v.push((Math.min(b, k + 1) - Math.max(a, k)) / (b - a)); } }   // average of the pixels it covers
+      else { const c = Math.max(0, Math.min(n - 1, (i + 0.5) * r - 0.5)), k = Math.floor(c), q = c - k; f.push(k, Math.min(n - 1, k + 1)); v.push(1 - q, q); }
+      from.push(f); wt.push(v);
+    }
+    return [from, wt];
+  }, [fx, vx] = plan(w, W), [fy, vy] = plan(h, H), row = new Float32Array(3 * W), rows = new Map();
+  const across = (y) => { let r = rows.get(y); if (r) return r; r = new Float32Array(3 * W); for (let i = 0; i < W; i++) { const f = fx[i], v = vx[i]; let a = 0, b = 0, c = 0; for (let k = 0; k < f.length; k++) { const q = ((y + y0) * stride + x0 + f[k]) * 4, u = v[k]; a += px[q] * u; b += px[q + 1] * u; c += px[q + 2] * u; } r[i] = a; r[W + i] = b; r[2 * W + i] = c; } rows.set(y, r); if (rows.size > 64) rows.delete(rows.keys().next().value); return r; };
+  for (let j = 0; j < H; j++) {
+    row.fill(0); const f = fy[j], v = vy[j]; for (let k = 0; k < f.length; k++) { const r = across(f[k]), u = v[k] / 255; for (let i = 0; i < 3 * W; i++) row[i] += r[i] * u; }
+    for (let ch = 0; ch < 3; ch++) { const at = ch * PW * PH + j * PW; for (let i = 0; i < PW; i++) out[at + i] = row[ch * W + Math.min(i, W - 1)]; }
+  }
+  for (let ch = 0; ch < 3; ch++) for (let j = H; j < PH; j++) out.copyWithin((ch * PH + j) * PW, (ch * PH + H - 1) * PW, (ch * PH + H) * PW);
+  return { data: out, PW, PH, W, H };
+}
+
+async function see(px, w, h, s, box = { x: 0, y: 0, w, h }) {
+  const i = shrink(px, w, s, box), r = await session.run({ photo: new ort.Tensor("float32", i.data, [1, 3, i.PH, i.PW]) }), a = r.answer, [, , AH, AW] = a.dims, H = (i.H + 1) >> 1, W = (i.W + 1) >> 1;
+  if (H === AH && W === AW) return { o: a.data, H, W };
+  const o = new Float32Array(7 * H * W); for (let c = 0; c < 7; c++) for (let y = 0; y < H; y++) o.set(a.data.subarray((c * AH + y) * AW, (c * AH + y) * AW + W), (c * H + y) * W);
+  return { o, H, W };
+}
+
+async function count({ id, px, w, h, box, region, from, maps, thr }) {
+  await ready(); px = new Uint8ClampedArray(px); const t0 = performance.now(); let looks = 0;
+  const r = await rules.measure(async (s, part) => { self.postMessage({ id, look: ++looks }); return see(px, w, h, s, part); }, w, h, from, thr); rules.tint(r, px, w, h); let j = rules.judge(r, box, region);
+  if (region?.drawn) try { side ||= await import(here + "engine/ridges.js" + v); j = await side.second(j, r.scale, px, w, h, region, box, read); } catch (e) { console.warn("the thread reader did not start:", e?.message || e); if (j.flag === "ok") j = { ...j, flag: "check" }; }      // then the first counter has to do, and she is asked to look
+  const out = { ...j, all: r.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y })), scale: r.scale, tried: r.tried, dropped: r.dropped || 0, cloth: r.cloth || null, ms: Math.round(performance.now() - t0), threads: ort.env.wasm.numThreads };
+  out.marks = j.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y })); const give = [];
+  if (maps) { const n = r.H * r.W, th = new Uint8Array(n); for (let k = 0; k < n; k++) th[k] = r.o[5 * n + k] * 255; out.thread = { data: th, H: r.H, W: r.W, s: r.scale / 2 }; give.push(th.buffer); }
+  self.postMessage({ id, done: out }, give);
+}
+
+self.onmessage = ({ data }) => {
+  line = line.then(() => (data.warm ? ready().then(() => self.postMessage({ id: data.id, done: { threads: ort.env.wasm.numThreads } })) : count(data))).catch((e) => self.postMessage({ id: data.id, fail: String(e?.message || e) }));
+};

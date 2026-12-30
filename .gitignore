@@ -1,0 +1,16 @@
+# drawn pictures and videos: about 25 GB, and the code in model/ draws the same ones again
+data/*
+!data/real/
+model/out/
+
+# made by tools/pack.py
+dist/
+dist.zip
+
+# copies from before the project was on GitHub
+old/
+
+__pycache__/
+*.pyc
+.DS_Store
+.env

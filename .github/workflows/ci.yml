@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  counter:
+    name: the counter on real photos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install what turns a photo into plain pixels
+        run: pip install numpy opencv-python-headless
+      - name: Single parts
+        run: node tests/units.mjs
+      - name: New stitches told from old ones
+        run: node tests/align.mjs
+      # Fails if a picture that must be refused gets a price, or if the shawl is counted worse than 10% off.
+      - name: The shawl, and 11 pictures to refuse
+        run: node tests/real.mjs
+
+  app:
+    name: the whole app in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Click through every screen
+        run: |
+          python3 server.py --tests > /dev/null 2>&1 &
+          sleep 2
+          node tests/app.mjs
+      - name: The packed copy, then with the network cut
+        run: |
+          python3 tools/pack.py
+          node tests/hosted.mjs
