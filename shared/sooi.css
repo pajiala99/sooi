@@ -81,10 +81,12 @@ h1,.serif{font-family:var(--serif);letter-spacing:-.02em}
 .guide h2{font:600 22px/1.3 var(--serif);margin-bottom:4px}
 .guide p{color:var(--ink2)}
 .guide .paths{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tour .at{font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:2px}.tour p{max-width:74ch}.tour .paths{max-width:300px;justify-content:flex-end}.narrow .tour{grid-template-columns:1fr;gap:14px}.narrow .tour .paths{justify-content:flex-start}.tour.away{padding:12px 24px}.tour.away .at{margin:0}
 .note{font-size:14px;color:var(--ink2);background:var(--lilac);border:1px solid var(--lilac-line);border-radius:var(--r-ctl);padding:11px 14px;line-height:1.6}
 .note.bad{background:var(--bad-tint);border-color:#F1CFCA;color:var(--ink)}
 .note.ok{background:var(--ok-tint);border-color:#CBE2D5;color:var(--ink)}
 .note b{font-weight:600}
+@media (max-width:760px){.tour .paths,.narrow .tour .paths{max-width:none;justify-content:flex-start}}
 @media (max-width:760px){.pagehead{flex-direction:column;align-items:stretch;gap:16px;margin-bottom:20px}.pagehead h1{font-size:28px}.pagehead .acts{margin-left:0}.pagehead .acts .btn{flex:1 1 auto}.guide{grid-template-columns:1fr;padding:18px;gap:14px}.guide .paths .btn{flex:1 1 auto}}
 
 /* buttons and inputs */
@@ -222,7 +224,7 @@ h2.sub{font-size:16px;margin:24px 0 10px}
 .way{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;padding:18px 20px;border-bottom:1px solid var(--border)}.way:last-child{border-bottom:0}.way>.ico{color:var(--brand);margin-top:1px}.way h3{font-size:16px}.way p{color:var(--ink2);margin:2px 0 12px}.way .row.typed{align-items:flex-end;flex-wrap:nowrap}.way .typed .f{flex:1;margin:4px 0 0}.way .typed .btn{min-height:44px}.way .note{margin:10px 0 0}
 @media (max-width:999px){.split.check{grid-template-columns:1fr;gap:16px}}
 @media (max-width:620px){.way{padding-left:16px;padding-right:16px}.actbar .btn{padding-left:10px;padding-right:10px;font-size:15px}}
-@media (max-width:430px){.actbar .btn:not(.primary):not(:only-child) svg{display:none}}
+@media (max-width:430px){.actbar .btn:not(.primary):not(:only-child) svg{display:none}.actbar .btn{flex:1 1 auto}.actbar .btn.primary{flex:1.35 1 auto}}
 @media (min-width:1000px){.split.check .actbar{flex-direction:column-reverse}}
 
 /* papers, tags, orders, tests */

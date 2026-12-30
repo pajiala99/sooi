@@ -52,6 +52,11 @@ export function board({ photo, marks = [], region = null, focus = null, mode = "
       const cx = marks.reduce((s, m) => s + m.x, 0) / marks.length, cy = marks.reduce((s, m) => s + m.y, 0) / marks.length, turnOf = (m) => Math.atan2(m.y - cy, m.x - cx); order = [...marks].sort((a, b) => turnOf(a) - turnOf(b)); const mine = marks, t0 = performance.now(); shown = 0;
       await new Promise((done) => { const step = (now) => { if (dead || marks !== mine || shown === Infinity) return done(); const u = Math.min(1, (now - t0) / ms); shown = Math.round(marks.length * u); tick?.(shown); later(); if (u < 1) requestAnimationFrame(step); else { shown = Infinity; later(); done(); } }; requestAnimationFrame(step); setTimeout(() => { if (marks === mine) { shown = Infinity; tick?.(marks.length); later(); } done(); }, ms + 400); });
     },
+    // Draws a line around a part by itself, the way a finger would, and hands it over. For the tour.
+    trace(line) {
+      if (dead || !onRound) return; const all = [...line, line[0]], done = () => { path = null; later(); onRound(line); }; if (still() || document.hidden) return done(); to({ s: fit, x: 0, y: 0 }); const t0 = performance.now(), ms = 1300;
+      const step = (now) => { if (dead) return; const u = Math.max(0, Math.min(1, (now - t0) / ms)) * (all.length - 1), i = Math.floor(u), [a, b] = all[i], [c2, d2] = all[Math.min(i + 1, all.length - 1)]; path = [...all.slice(0, i + 1), [a + (c2 - a) * (u - i), b + (d2 - b) * (u - i)]]; later(); if (u < all.length - 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step);
+    },
     end() { dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(anim); ro.disconnect(); removeEventListener("resize", size); },
   };
   el.board = { where: (a, b) => [v.x + a * v.s, v.y + b * v.s], get marks() { return marks; }, get region() { return region; }, get photo() { return photo; } };   // for tests/app.html

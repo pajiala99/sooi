@@ -4,7 +4,7 @@ import { t, setLang, getLang } from "../shared/words.js";
 import { settings } from "../shared/store.js";
 import { hush } from "../shared/say.js";
 
-const PAGES = { "": () => import("./home.js"), measure: () => import("./measure.js"), work: () => import("./work.js"), speed: () => import("./speed.js"), group: () => import("./group.js"), paper: () => import("./papers.js"), test: () => import("./test.js"), how: () => import("./how.js"), settings: () => import("./settings.js"), more: () => import("./more.js") };
+const PAGES = { "": () => import("./home.js"), measure: () => import("./measure.js"), work: () => import("./work.js"), speed: () => import("./speed.js"), group: () => import("./group.js"), paper: () => import("./papers.js"), test: () => import("./test.js"), how: () => import("./how.js"), settings: () => import("./settings.js"), more: () => import("./more.js"), tour: () => import("./tour.js") };
 const MENU = [["navWork", [["", "home", "home"], ["work", "list", "work"], ["speed", "clock", "speed"]]], ["navGroup", [["group", "users", "group"]]], ["navMore", [["test", "target", "test"], ["how", "help", "how"], ["settings", "gear", "settings"]]]];
 const TABS = [["", "home", "home"], ["measure", "camera", "measure"], ["work", "list", "work"], ["more", "menu", "more"]];
 const parts = () => location.hash.replace(/^#\/?/, "").split("?")[0].split("/").map(decodeURIComponent);
@@ -26,6 +26,7 @@ export async function render(stay = false) {
   document.body.classList.toggle("flow", page === "measure"); const tab = TABS.some(([to]) => to === top) ? top : "more"; document.querySelectorAll("[data-to]").forEach((a) => { const on = a.closest(".tabs") ? a.dataset.to === tab : a.dataset.to === top; on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   try { const m = await PAGES[page](); if (mine !== turn) return; const off = await m.default(view, p.slice(1)); if (mine !== turn) return off?.(); end = off || null; }
   catch (e) { if (mine !== turn) return; console.error(e); view.replaceChildren(h("div", { class: "state" }, h("b", {}, t("broke")), btn(t("tryAgain"), () => location.reload(), { kind: "primary" }))); }
+  if (sessionStorage.getItem("sooi-tour") != null) { const { card } = await import("./tour.js"); if (mine !== turn) return; view.prepend(card()); }
   $("#main").replaceChildren(view); const h1 = $("h1", view); const name = (h1?.firstChild?.textContent || "").trim(); document.title = (name ? name + " · " : "") + "Sooi"; if (!stay) { scrollTo(0, 0); view.focus({ preventScroll: true }); } view.dispatchEvent(new Event("shown"));
 }
 

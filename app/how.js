@@ -31,7 +31,7 @@ const T = {
 };
 export default async function (view) {
   const w = (k) => k[getLang() === "hi" ? 1 : 0]; view.classList.add("narrow", "about");
-  view.append(h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, t("how")), h("p", {}, w(T.sub))), h("div", { class: "acts" }, btn(t("trySample"), null, { kind: "primary", ic: "image", href: "#/measure/sample" }))),
+  view.append(h("div", { class: "pagehead" }, h("div", {}, h("h1", {}, t("how")), h("p", {}, w(T.sub))), h("div", { class: "acts" }, btn(t("tour"), null, { ic: "flag", href: "#/tour" }), btn(t("trySample"), null, { kind: "primary", ic: "image", href: "#/measure/sample" }))),
     h("section", { class: "card ways" }, T.steps.map(([ic, a, b]) => h("div", { class: "way" }, icon(ic, "l"), h("div", {}, h("h3", {}, w(a)), h("p", { style: "margin:2px 0 0" }, w(b)))))),
     h("h2", {}, w(T.h1)), h("p", {}, w(T.p1)), h("h2", {}, w(T.h2)), h("ul", {}, T.l2.map((l) => h("li", {}, w(l)))), h("p", { style: "margin-top:12px" }, btn(t("testTitle"), null, { href: "#/test", ic: "target" })), h("h2", {}, w(T.h3)), h("p", {}, w(T.p3)), h("h2", {}, w(T.h4)), h("ul", {}, T.l4.map((l) => h("li", {}, w(l))), h("li", {}, w(T.credit), [...new Set([...SAMPLES, BACK].map((s) => s.page))].flatMap((page, i) => { const own = [...SAMPLES, BACK].filter((s) => s.page === page); return [i ? "; " : null, own.map((s) => s.name[getLang()]).join(", ") + ": ", h("a", { href: page, target: "_blank", rel: "noopener" }, own[0].by)]; }))));
 }

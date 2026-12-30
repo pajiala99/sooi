@@ -20,8 +20,17 @@ const usable = () => f?.photo && (f.by === "hand" ? f.marks.length >= RULES.minM
 
 export default async function (view, [step = "", which = ""]) {
   if (step === "sample") { const s = which === "back" ? BACK : SAMPLES[+which || 0] || SAMPLES[0]; f = { ...fresh(s === BACK ? "back" : "front"), speed: (s === BACK && f?.speed) || null }; f.photo = await openPhoto(s.src); f.credit = s; step = "check"; history.replaceState(null, "", "#/measure/check"); }
+  if (step === "try") { waiting(); if (which === "proof") { const had = (await all("flowers")).find((q) => q.sample && q.side === "front" && !q.rows); if (!had) await example(); return location.replace("#/paper/proof/" + (had?.id || (await keepFlower()))); } await example(); step = "price"; history.replaceState(null, "", "#/measure/price"); }
   if (step && !f?.photo) step = ""; if ((step === "speed" || step === "price") && !usable()) step = "check"; if (step === "price" && !f.speed) step = "speed";
   const show = { check: checkStep, speed: speedStep, price: priceStep }[step] || photoStep; view.append(h("nav", { class: "bc" }, h("a", { href: "#/" }, t("home")), " / ", t("measureFlower")), stepper(["", "check", "speed", "price"].indexOf(step))); return show(view);
+}
+const waiting = () => document.querySelector("#main")?.replaceChildren(h("div", { class: "container" }, h("div", { class: "state", role: "status" }, h("b", {}, t("counting")))));
+async function example() {      // the first sample photo, counted now, at the sample speed: for a visitor who wants to see the price or the trader's picture at once. A count they have just corrected is kept
+  if (f?.credit !== SAMPLES[0] || !usable()) {
+    f = { ...fresh(), photo: await openPhoto(SAMPLES[0].src), credit: SAMPLES[0] }; f.whole = await count(f.photo, { maps: true }); f.groups = flowers(f.whole.all, f.whole.thread); const w = f.photo.width, hh = f.photo.height, region = regionOf(f.whole.all, middleFlower(f.groups, w, hh).idx, w, hh);
+    const got = await count(f.photo, { area: around(boxOf(region), f.photo), region, from: (f.whole.scale * RULES.want) / f.whole.width }), lines = lined(got.marks).map((m) => ({ ...m })); Object.assign(f, { region, got, marks: lines, lines });
+  }
+  f.speed ||= { perMin: 5, how: "sample", at: new Date().toISOString() };
 }
 const stepper = (now) => h("div", { class: "stepper", role: "list" }, ["stPhoto", "stCheck", "stSpeed", "stPrice"].map((w, i) => h("div", { role: "listitem", class: i < now ? "done" : i === now ? "now" : "", "aria-current": i === now ? "step" : null }, h("i"), t(w))));
 
@@ -99,7 +108,8 @@ function checkStep(view) {
     if (gone) return; busy = false; f.groups = flowers(f.whole.all, f.whole.thread); f.apart = f.side === "back" || apart(f.groups); const main = !f.apart && middleFlower(f.groups, f.photo.width, f.photo.height);
     if (main && !["none", "far"].includes(f.whole.flag)) return choose({ group: main }); f.got = f.whole; f.marks = f.whole.marks; f.region = null; b.busy(null); b.set({ marks: refused() ? [] : f.marks }); paint();
   }
-  view.addEventListener("shown", () => first(), { once: true }); return () => { gone = true; b.end(); };
+  const lead = async ({ detail }) => { while (busy && !gone) await new Promise((r) => setTimeout(r, 100)); if (gone || !f.whole || f.by === "hand") return; if (mode !== "pick") setMode("pick"); b.trace(detail); }; addEventListener("sooi-draw", lead);      // the tour's "Draw it for me"
+  view.addEventListener("shown", () => first(), { once: true }); return () => { gone = true; removeEventListener("sooi-draw", lead); b.end(); };
 }
 
 // ---- 3. her speed ----
@@ -120,9 +130,9 @@ async function priceStep(view) {
       h("section", { class: "ask" }, h("h1", { class: "k" }, t("askLeast")), h("div", { class: "v" }, rs(p.ask), " ", h("small", {}, t("aFlower"))), listen(() => t("say", { c: n, m: Math.max(1, Math.round(p.minutes)), ask: p.ask }))), sample && h("p", { class: "note", style: "margin-bottom:20px" }, sampleTag(), " ", t("sampleNote")),
       h("section", { class: "card" }, h("div", { class: "card-h" }, h("h2", {}, t("sumTitle"))), h("div", { class: "card-b" }, sumOf(n, f.speed.perMin, w, p), h("p", { class: "small faint", style: "margin-top:14px" }, w.own ? t("own", { w: rs(w.day, 2) }) : t("wageNote")), h("p", { class: "small faint", style: "margin-top:6px" }, t("threadNote"))))),
     h("div", {}, h("section", { class: "card" }, h("div", { class: "card-h" }, h("h2", {}, t("offerTitle"))), h("div", { class: "card-b" }, field(t("offerLabel"), offer), said)), h("section", { class: "card" }, h("div", { class: "card-h" }, h("h2", {}, t("wholeTitle"))), h("div", { class: "card-b" }, field(t("wholeLabel"), many), whole)), h("section", { class: "card" }, h("div", { class: "card-b" }, field(t("nameLabel"), name))), h("div", { class: "actbar" }, btn(t("keep"), () => keep("work/"), { ic: "save" }), btn(t("keepProof"), () => keep("paper/proof/"), { kind: "primary", ic: "image" })))));
-  offered(); piece(); let saving = false;
-  async function keep(to) {
-    if (saving) return; saving = true; const k = id(), small = shrinkTo(f.photo, f.photo.width, f.photo.height, 1600), q = small.width / f.photo.width, ms = f.marks.map((m) => ({ x: +(m.x * q).toFixed(1), y: +(m.y * q).toFixed(1), t: +m.t.toFixed(3), L: +(m.L * q).toFixed(1), w: +(m.w * q).toFixed(1), ...(m.hand && { hand: true }), ...(m.dot && { dot: true }) })), region = f.region && { ...f.region, cell: f.region.cell * q }, bx = region ? boxOf(region) : null;
-    await put("photos", { id: k, blob: await toBlob(small), region }); await put("flowers", { id: k, at: new Date().toISOString(), name: f.name.trim() || t("nameDefault", { n: nth }), w: small.width, h: small.height, box: bx, marks: ms, count: n, by: f.by, ai: f.got?.count ?? null, second: f.got?.second ?? null, flag: f.got?.flag ?? null, side: f.side, parts: f.parts, rows: !!f.got?.rows, per: f.per, fixes: fixes(), teach: settings().teach && fixes() > 0, speed: f.speed, minutes: p.minutes, wageDay: w.day, ask: p.ask, offer: f.offer, many: f.many, status: f.offer == null ? "measured" : "asked", sample: !!sample, credit: f.credit && { by: f.credit.by, licence: f.credit.licence, drawn: !!f.credit.drawn }, thumb: thumb(small, bx, ms) }); f = null; go(to + k);
-  }
+  offered(); piece(); let saving = false; const keep = async (to) => { if (saving) return; saving = true; go(to + (await keepFlower())); };
+}
+async function keepFlower() {      // puts the flower in hand with her others and gives back its number
+  const w = wage(), n = f.marks.length, p = price(n, f.speed.perMin, w), sample = f.credit || f.speed.how === "sample", nth = (await all("flowers")).length + 1, k = id(), small = shrinkTo(f.photo, f.photo.width, f.photo.height, 1600), q = small.width / f.photo.width, ms = f.marks.map((m) => ({ x: +(m.x * q).toFixed(1), y: +(m.y * q).toFixed(1), t: +m.t.toFixed(3), L: +(m.L * q).toFixed(1), w: +(m.w * q).toFixed(1), ...(m.hand && { hand: true }), ...(m.dot && { dot: true }) })), region = f.region && { ...f.region, cell: f.region.cell * q }, bx = region ? boxOf(region) : null;
+  await put("photos", { id: k, blob: await toBlob(small), region }); await put("flowers", { id: k, at: new Date().toISOString(), name: f.name.trim() || t("nameDefault", { n: nth }), w: small.width, h: small.height, box: bx, marks: ms, count: n, by: f.by, ai: f.got?.count ?? null, second: f.got?.second ?? null, flag: f.got?.flag ?? null, side: f.side, parts: f.parts, rows: !!f.got?.rows, per: f.per, fixes: fixes(), teach: settings().teach && fixes() > 0, speed: f.speed, minutes: p.minutes, wageDay: w.day, ask: p.ask, offer: f.offer, many: f.many, status: f.offer == null ? "measured" : "asked", sample: !!sample, credit: f.credit && { by: f.credit.by, licence: f.credit.licence, drawn: !!f.credit.drawn }, thumb: thumb(small, bx, ms) }); f = null; return k;
 }

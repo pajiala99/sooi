@@ -34,12 +34,14 @@ jobs:
   app:
     name: the whole app in Chrome
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      - name: Hindi letters, in the font Android phones use
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core > /dev/null && fc-match "Noto Sans Devanagari"
       - name: Click through every screen
         run: |
           python3 server.py --tests > /dev/null 2>&1 &
