@@ -1,19 +1,25 @@
 // Runs the network away from the page, so the screen never freezes while it counts.
 // One request at a time: two overlapping runs on one onnxruntime-web session never finish, so every request waits in line.
+const here = new URL("../", self.location.href).href, model = (f) => fetch(here + "engine/model/" + f).then(async (r) => { if (!r.ok) throw new Error(f + " " + r.status); return new Uint8Array(await r.arrayBuffer()); });
+let early = model("counter.onnx"); early.catch(() => {});      // on a first visit this takes seconds, so it is asked for before anything else
 importScripts("../vendor/ort.wasm.min.js");
-const here = new URL("../", self.location.href).href, v = self.location.search, setup = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
+const setup = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
 let rules = null, session = null, side = null, reader = null, line = Promise.resolve();
 
+// The smallest model there is: one number in, the same number out. Opening it starts the runtime while the real one is still on its way.
+const TINY = Uint8Array.from(atob("CAg6NwoQCgFhEgFiIghJZGVudGl0eRIBZ1oPCgFhEgoKCAgBEgQKAggBYg8KAWISCgoICAESBAoCCAFCBAoAEBE="), (c) => c.charCodeAt(0));
+
 async function ready() {
-  rules ||= await import(here + "engine/count.js" + v);
   if (session) return;
+  const r = import(here + "engine/count.js");
   const cores = self.navigator?.hardwareConcurrency || 1;
   ort.env.wasm.wasmPaths = here + "vendor/"; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, cores - 1)) : 1;
-  session = await ort.InferenceSession.create(here + "engine/model/counter.onnx" + v, setup);
+  await (await ort.InferenceSession.create(TINY, setup)).release();
+  const bytes = early || model("counter.onnx"); early = null; rules = await r; session = await ort.InferenceSession.create(await bytes, setup);
 }
 
 // Threads that lie side by side are read by a second, smaller network. It is fetched the first time she draws around a part herself.
-async function read(data, rest, N) { reader ||= await ort.InferenceSession.create(here + "engine/model/rows.onnx" + v, setup); return (await reader.run({ strip: new ort.Tensor("float32", data, [1, 3, 24, N]), rest: new ort.Tensor("float32", rest, [1, 2, N]) })).answer.data; }
+async function read(data, rest, N) { reader ||= await ort.InferenceSession.create(await model("rows.onnx"), setup); return (await reader.run({ strip: new ort.Tensor("float32", data, [1, 3, 24, N]), rest: new ort.Tensor("float32", rest, [1, 2, N]) })).answer.data; }
 
 // Photo pixels (RGBA) at scale s, as the network wants them: red, green and blue pictures one after another, 0 to 1, both sides a multiple of 16.
 // box: only this piece of the photo.
@@ -47,7 +53,7 @@ async function see(px, w, h, s, box = { x: 0, y: 0, w, h }) {
 async function count({ id, px, w, h, box, region, from, maps, thr }) {
   await ready(); px = new Uint8ClampedArray(px); const t0 = performance.now(); let looks = 0;
   const r = await rules.measure(async (s, part) => { self.postMessage({ id, look: ++looks }); return see(px, w, h, s, part); }, w, h, from, thr); rules.tint(r, px, w, h); let j = rules.judge(r, box, region);
-  if (region?.drawn) try { side ||= await import(here + "engine/ridges.js" + v); j = await side.second(j, r.scale, px, w, h, region, box, read); } catch (e) { console.warn("the thread reader did not start:", e?.message || e); if (j.flag === "ok") j = { ...j, flag: "check" }; }      // then the first counter has to do, and she is asked to look
+  if (region?.drawn) try { side ||= await import(here + "engine/ridges.js"); j = await side.second(j, r.scale, px, w, h, region, box, read); } catch (e) { console.warn("the thread reader did not start:", e?.message || e); if (j.flag === "ok") j = { ...j, flag: "check" }; }      // then the first counter has to do, and she is asked to look
   const out = { ...j, all: r.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y })), scale: r.scale, tried: r.tried, dropped: r.dropped || 0, cloth: r.cloth || null, ms: Math.round(performance.now() - t0), threads: ort.env.wasm.numThreads };
   out.marks = j.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y })); const give = [];
   if (maps) { const n = r.H * r.W, th = new Uint8Array(n); for (let k = 0; k < n; k++) th[k] = r.o[5 * n + k] * 255; out.thread = { data: th, H: r.H, W: r.W, s: r.scale / 2 }; give.push(th.buffer); }

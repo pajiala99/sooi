@@ -103,7 +103,7 @@ function checkStep(view) {
   }
   async function first() {
     if (f.got || f.by === "hand") { b.set(now()); return paint(); }
-    busy = true; b.busy(t("counting")); paint();
+    busy = true; b.busy(t("counting")); paint(); let there = false; warm().then(() => { there = true; if (busy && !gone) b.busy(t("counting")); }, () => {}); setTimeout(() => { if (busy && !there && !gone) b.busy(t("starting")); }, 1200);
     try { f.whole = await count(f.photo, { maps: true }); } catch (e) { console.error(e); b.busy(null); side.replaceChildren(h("p", { class: "note bad" }, t("failed"))); return; }
     if (gone) return; busy = false; f.groups = flowers(f.whole.all, f.whole.thread); f.apart = f.side === "back" || apart(f.groups); const main = !f.apart && middleFlower(f.groups, f.photo.width, f.photo.height);
     if (main && !["none", "far"].includes(f.whole.flag)) return choose({ group: main }); f.got = f.whole; f.marks = f.whole.marks; f.region = null; b.busy(null); b.set({ marks: refused() ? [] : f.marks }); paint();

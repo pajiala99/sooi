@@ -30,6 +30,7 @@ export async function render(stay = false) {
   $("#main").replaceChildren(view); const h1 = $("h1", view); const name = (h1?.firstChild?.textContent || "").trim(); document.title = (name ? name + " · " : "") + "Sooi"; if (!stay) { scrollTo(0, 0); view.focus({ preventScroll: true }); } view.dispatchEvent(new Event("shown"));
 }
 
+const early = ["tour", "measure"].includes(parts()[0]) && import("../engine/counter.js").then((m) => m.warm()).catch(() => {});      // the counter starts while the screen is still loading
 setLang(settings().lang); frame(); addEventListener("hashchange", () => render()); render();
 if ("serviceWorker" in navigator) {
   const sw = navigator.serviceWorker;
@@ -37,7 +38,7 @@ if ("serviceWorker" in navigator) {
     await r?.unregister(); for (const k of kept) if (k.startsWith("sooi-")) await caches.delete(k); if (r) location.reload();
   });
   else {
-    sw.register("sw.js").catch((e) => console.warn("offline copy not made:", e.message));
+    Promise.resolve(early).then(() => sw.register("sw.js")).catch((e) => console.warn("offline copy not made:", e.message));      // after the first count has what it needs, so that the two don't share the line
     // On a plain web host the first visit counts on one processor core. Once the phone has its own copy the app starts again from it, which gives it four; only once, and only while nothing has been started.
     if (!sw.controller && !crossOriginIsolated) sw.addEventListener("controllerchange", () => { if (!parts()[0] && !$("dialog[open]") && !sessionStorage.getItem("sooi-again")) { sessionStorage.setItem("sooi-again", "1"); location.reload(); } }, { once: true });
   }

@@ -317,7 +317,7 @@ $("#second").textContent = f.second; $("#fresh").textContent = f.beats.length; $
 const app = new URL("../", location.href).href, local = /^(localhost|127\.|\[?::1|192\.168\.|10\.)/.test(location.hostname) && !ask.has("qr");
 if (!local && innerWidth > 1080) { const s = document.createElement("script"); s.src = "../vendor/qrcode.js"; s.onload = () => { const q = qrcode(0, "M"); q.addData(app); q.make(); $("#qr div").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); $("#qr").hidden = false; }; document.head.append(s); }
 // Fetches the app's own copy while the visitor reads, so that it opens at once, works without internet and counts on several processor cores
-if ("serviceWorker" in navigator && !location.pathname.includes("/site/") && !navigator.connection?.saveData) setTimeout(() => navigator.serviceWorker.register("../sw.js").catch(() => {}), 1200);
+if ("serviceWorker" in navigator && !location.pathname.includes("/site/") && !navigator.connection?.saveData) { const keep = () => navigator.serviceWorker.register("../sw.js").catch(() => {}); document.readyState === "complete" ? keep() : addEventListener("load", keep); }
 </script>
 </body>
 </html>

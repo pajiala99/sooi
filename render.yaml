@@ -24,6 +24,10 @@ services:
       - path: /*
         name: Cross-Origin-Resource-Policy
         value: same-origin
+      # The runtime that carries the networks changes only when we take a newer one, so a browser may keep it for a day without asking again.
+      - path: /app/vendor/*
+        name: Cache-Control
+        value: public, max-age=86400
       - path: /*
         name: X-Content-Type-Options
         value: nosniff

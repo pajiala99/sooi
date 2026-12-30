@@ -1,10 +1,10 @@
 // What the pages call. count(photo) sends the pixels to the worker and gives back the marks, the count and whether to trust it.
-export const VERSION = "10";   // change this whenever the model or the rules change, so no phone keeps an old copy
+export const VERSION = "10";   // change this whenever the model or the rules change. It is written into everything a phone hands over
 let worker = null, next = 1; const open = new Map();
 
 function start() {
   if (worker) return worker;
-  worker = new Worker(new URL("./counter.worker.js?v=" + VERSION, import.meta.url));
+  worker = new Worker(new URL("./counter.worker.js", import.meta.url));
   worker.onmessage = ({ data }) => { const q = open.get(data.id); if (!q) return; if (data.look) return q.look?.(data.look); open.delete(data.id); data.fail ? q.no(new Error(data.fail)) : q.yes(data.done); };
   worker.onerror = (e) => { const why = new Error(e.message || "The counter could not start"); for (const q of open.values()) q.no(why); open.clear(); worker = null; };
   return worker;

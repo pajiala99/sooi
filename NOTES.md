@@ -39,6 +39,7 @@ The [README](README.md) says what Sooi is. This page is for anyone who wants to 
 - `data/real/originals/` has the two photos from Wikimedia Commons that the new samples were cut from. The place where the daisy was photographed was stored inside its file. It was taken out, here and in the sample.
 - `site/` is the front page that visitors meet first. Its pictures, and the 53 lines on the flower, are taken from the running app by `tools/front.mjs`, so they can't differ from what the app does.
 - `app/tour.js` is the three-minute tour: nine steps, each drawn above the real screen.
+- A first visit loads what the first count needs before anything else. `tools/offline.py` writes that order into `sw.js`, and into `index.html` which modules to fetch at once. The worker asks for the model before it loads the runtime, and a model of 65 bytes wakes the runtime in the meantime. On a host with the live one's delay and 1.5 MB a second, the first count stands 2 seconds after the tap on the front page, or 4 seconds after opening the tour's address. Before this it took 9.
 - No framework and no build step. After changing any app file run `python3 tools/offline.py`, or `python3 tools/pack.py` to make the copy for hosting. After changing the model or a limit, raise `VERSION` in `engine/counter.js`.
 
 To teach it with more drawn pictures (about 5 GB on disk and half an hour on a MacBook with an M4 for 24,000):
