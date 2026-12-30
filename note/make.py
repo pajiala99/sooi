@@ -46,7 +46,7 @@ table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;vertical-alig
 </style><body>
 <header><img src="../icons/icon.svg" alt=""><b>Sooi</b><i>सुई</i><span>Technical note &nbsp;·&nbsp; Bharat AI Launchpad 2027</span></header>
 <div class="top"><div>
-<h1>A meter for handwork</h1><p class="by">Team Lightfos: Aahuti Chawla, Hardik Pajiala, Daksh Sharma &nbsp;·&nbsp; {day}{" &nbsp;·&nbsp; " + link if link else ""}</p>
+<h1>A meter for handwork</h1><p class="by">Team Lightfos: Aahuti Chawla, Hardik Pajiala, Daksh Sharma &nbsp;·&nbsp; {day}{"<br>Prototype: " + link if link else ""}</p>
 <h2>What it does</h2><p>A woman photographs one finished flower. Sooi marks every stitch it sees and counts them. One minute of video gives her own speed. From these it tells her the least to ask for at the legal wage. She shows the marked photo to the trader, who can count the lines too.</p>
 <p class="sum">stitches ÷ her speed = time &nbsp;&nbsp;·&nbsp;&nbsp; time × ₹64.83 an hour × 1.2 = least to ask for</p>
 <h2>Data used</h2><ul>
