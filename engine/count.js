@@ -389,11 +389,9 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false, wa
     }
     return l;
   };
-  // has the closer look l taken lone stitches apart that look b saw whole?
+  // has the closer look l taken lone stitches apart that the farther look b saw whole?
   const split = (b, l) => {
-    if (b === l || b.s >= l.s || b.alone < RULES.alone || l.sure >= b.sure + 0.01) return false;
-    // it can only tell if it saw most of them itself
-    if (b.box === l.box && l.n > RULES.strands * b.n) return false;
+    if (b.s >= l.s || b.alone < RULES.alone || l.sure >= b.sure + 0.01) return false;
     // one look from far away can take petals for lone stitches, two hardly ever do
     if (seen.filter((v) => v !== l && v.alone >= RULES.alone).length < 2) return false;
     const { share, each } = doubled(b, l);
@@ -425,13 +423,15 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false, wa
     if (best.box === whole && Math.abs(Math.log(s / best.s)) < 0.12) break;
     const l = await go(s);
     if (want === RULES.want) {
+      // of the farther looks that read well, the one nearest to the smaller size can tell best
       const most = Math.max(...seen.map((v) => v.score));
-      const good = [...seen.filter((v) => v.score >= 0.7 * most), best].filter((v) => split(v, l));
-      if (good.length) {
-        // back to the look that saw them whole and is nearest to the smaller size, and on from there
+      const off = (v) => Math.abs(Math.log(v.w / RULES.wantAlone));
+      const far = seen.filter((v) => v.s < l.s && v.score >= 0.7 * most);
+      const back = [...far, best].reduce((p, q) => (off(q) < off(p) ? q : p));
+      if (split(back, l)) {
+        // back to it, and on from there
         want = RULES.wantAlone;
-        const off = (v) => Math.abs(Math.log(v.w / want));
-        best = good.reduce((p, q) => (off(q) < off(p) ? q : p));
+        best = back;
         i--;
         continue;
       }
