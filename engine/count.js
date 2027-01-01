@@ -25,6 +25,13 @@ export const RULES = {
   finer: 0.72,
   fill: 0.5,
   own: 0.8,
+  // Stitches that stand alone, as in running stitch, are read best a little smaller. From too close the network
+  // takes one apart into its strands: it marks a tenth of them twice or more and is no surer than before. alone:
+  // how many must stand alone. strands: a petal that passes for a stitch from far away has more threads than this
+  wantAlone: 6.5,
+  alone: 0.5,
+  twice: 0.1,
+  strands: 2.6,
   // telling two touching flowers apart: how far around a stitch its flower reaches (in thread widths), and
   // how narrow a neck must be to be cut (tips that touch are under 0.25, the centre of a real flower is over
   // 0.36)
@@ -55,6 +62,11 @@ export const RULES = {
   thin: 4.6,
   blur: 0.45,
   blurSure: 0.68,
+  // a thin thread looks a little soft for its size even in a sharp photo. So when the crispest edges in the
+  // picture are this narrow (in its own pixels), this lower limit holds. Not for a photo with so few pixels
+  // that it had to be enlarged
+  crisp: 1.5,
+  blurCrisp: 0.4,
   // out of focus: no price above soft, a warning above softAsk, unless the threads are so big (ten times
   // wider) that it does not matter
   soft: 4.2,
@@ -196,10 +208,57 @@ function look(s, a, box) {
     box,
     own,
     w: median(m.map((q) => q.w)),
+    alone: alone(m, a),
     sure,
     agree,
     score: n < RULES.minMarks ? 0 : sure * agree * agree * Math.min(1, own / RULES.own),
   };
+}
+// How many of the marked stitches stand alone, with cloth on both sides. Darning and satin stitch lie side by
+// side.
+function alone(ms, { o, H, W }) {
+  const thread = (x, y) => {
+    const i = Math.floor(x / 2);
+    const j = Math.floor(y / 2);
+    return i < 0 || j < 0 || i >= W || j >= H ? 0 : o[5 * H * W + j * W + i];
+  };
+  const free = ms.filter((m) => {
+    const c = Math.cos(m.t);
+    const s = Math.sin(m.t);
+    const v = 0.5 * m.w + Math.max(3, 0.6 * m.w);
+    return [-v, v].every(
+      (v) =>
+        mean([-0.25, 0, 0.25].map((u) => thread(m.x + c * u * m.L - s * v, m.y + s * u * m.L + c * v))) <
+        0.35,
+    );
+  });
+  return ms.length ? free.length / ms.length : 0;
+}
+// What the closer look l makes of the stitches that look b marked once: the share of them that now has more
+// than one mark, and how many marks they have on average.
+function doubled(b, l) {
+  const n = new Array(b.m.length).fill(0);
+  for (const q of l.m) {
+    const x = (q.x / l.s + l.box.x - b.box.x) * b.s;
+    const y = (q.y / l.s + l.box.y - b.box.y) * b.s;
+    let at = -1;
+    let near = 1;
+    for (const [k, m] of b.m.entries()) {
+      const c = Math.cos(m.t);
+      const s = Math.sin(m.t);
+      const d = Math.max(
+        Math.abs((x - m.x) * c + (y - m.y) * s) / (0.55 * m.L),
+        Math.abs((y - m.y) * c - (x - m.x) * s) / (0.65 * m.w),
+      );
+      if (d < near) {
+        near = d;
+        at = k;
+      }
+    }
+    if (at >= 0) n[at]++;
+  }
+  const found = n.filter((v) => v);
+  return { share: mean(found.map((v) => +(v > 1))), each: mean(found) };
 }
 // The square of the photo, k pixels a side, with the most thread in it as far as this look can tell.
 function busiest(l, k, w, h) {
@@ -244,8 +303,8 @@ function busiest(l, k, w, h) {
       }
     }
   return {
-    x: Math.round(clamp(bx * c, 0, w - bw)),
-    y: Math.round(clamp(by * c, 0, h - bh)),
+    x: Math.round(clamp(l.box.x + bx * c, 0, w - bw)),
+    y: Math.round(clamp(l.box.y + by * c, 0, h - bh)),
     w: Math.floor(bw),
     h: Math.floor(bh),
   };
@@ -256,12 +315,14 @@ function filled(a, b, ok = null) {
   const { o, H, W } = a.a;
   const n = H * W;
   const c = 2 / a.s;
+  // where look a itself lies, if it only saw a piece of the photo
+  const { x: X, y: Y } = a.box || { x: 0, y: 0 };
   const on = new Uint8Array(n);
   let all = 0;
   let hit = 0;
   for (const m of b.m) {
-    const x = m.x / b.s + b.box.x;
-    const y = m.y / b.s + b.box.y;
+    const x = m.x / b.s + b.box.x - X;
+    const y = m.y / b.s + b.box.y - Y;
     const L = m.L / b.s / 2;
     const w = (m.w / b.s) * 0.65 + c * 0.35;
     const r = L + w;
@@ -276,8 +337,8 @@ function filled(a, b, ok = null) {
   }
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
-      const x = (i + 0.5) * c;
-      const y = (j + 0.5) * c;
+      const x = X + (i + 0.5) * c;
+      const y = Y + (j + 0.5) * c;
       const k = j * W + i;
       if (
         o[5 * n + k] <= 0.5 ||
@@ -297,8 +358,8 @@ function filled(a, b, ok = null) {
 // Finds the size at which the thread is read best, then counts there.
 // see(s, box) must return the network's answer for the photo, or for a piece of it, at scale s. from: a scale
 // that is already known to be about right. live: for the live camera, which asks her to come closer instead of
-// enlarging a thin thread.
-export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
+// enlarging a thin thread. want: how wide the thread should be for the network. closer() gives from and want.
+export async function measure(see, w, h, from, thr = RULES.thr, live = false, want = RULES.want) {
   const long = Math.max(w, h);
   const whole = { x: 0, y: 0, w, h };
   const top = live ? Math.min(1, RULES.live / long) : Math.min(2, RULES.long / long);
@@ -307,6 +368,8 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
   let best = null;
   let last = 0;
   let wide = null;
+  // the looks at the whole photo in which it could read something
+  const seen = [];
   const go = async (s, box = whole) => {
     const l = look(s, await see(s, box), box);
     tried.push([
@@ -318,11 +381,28 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
       +l.score.toFixed(3),
       box === whole ? 1 : 0,
       +l.own.toFixed(2),
+      +l.alone.toFixed(2),
     ]);
-    if (box === whole) wide = l;
+    if (box === whole) {
+      wide = l;
+      if (l.score) seen.push(l);
+    }
     return l;
   };
-  if (from) best = await go(clamp(from, low, top));
+  // has the closer look l taken lone stitches apart that look b saw whole?
+  const split = (b, l) => {
+    if (b === l || b.s >= l.s || b.alone < RULES.alone || l.sure >= b.sure + 0.01) return false;
+    // it can only tell if it saw most of them itself
+    if (b.box === l.box && l.n > RULES.strands * b.n) return false;
+    // one look from far away can take petals for lone stitches, two hardly ever do
+    if (seen.filter((v) => v !== l && v.alone >= RULES.alone).length < 2) return false;
+    const { share, each } = doubled(b, l);
+    return share > RULES.twice && each < RULES.strands;
+  };
+  if (from) {
+    best = await go(clamp(from, low, top));
+    if (best.alone < RULES.alone) want = RULES.want;
+  }
   // from far to near
   else
     for (const side of RULES.ladder) {
@@ -341,9 +421,21 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
       if (l.score >= best.score * (fill >= RULES.fill ? RULES.finer : 1.6)) best = l;
     }
   for (let i = 0; i < 3 && best.score; i++) {
-    const s = clamp((best.s * RULES.want) / best.w, low, top);
+    const s = clamp((best.s * want) / best.w, low, top);
     if (best.box === whole && Math.abs(Math.log(s / best.s)) < 0.12) break;
     const l = await go(s);
+    if (want === RULES.want) {
+      const most = Math.max(...seen.map((v) => v.score));
+      const good = [...seen.filter((v) => v.score >= 0.7 * most), best].filter((v) => split(v, l));
+      if (good.length) {
+        // back to the look that saw them whole and is nearest to the smaller size, and on from there
+        want = RULES.wantAlone;
+        const off = (v) => Math.abs(Math.log(v.w / want));
+        best = good.reduce((p, q) => (off(q) < off(p) ? q : p));
+        i--;
+        continue;
+      }
+    }
     if (best.box === whole && l.score < best.score * 0.7) break;
     best = l;
   }
@@ -359,8 +451,10 @@ export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
     w: m.w / s,
     p: m.p,
   }));
-  return { marks: ms, scale: s, o: a.o, H: a.H, W: a.W, tried };
+  return { marks: ms, scale: s, o: a.o, H: a.H, W: a.W, tried, want };
 }
+// What the second, closer count should know about the first one.
+export const closer = (r) => ({ from: r.width ? (r.scale * r.want) / r.width : 0, want: r.want });
 
 // ---- colour ----
 // sRGB 0..255 to CIE Lab, where equal steps look equally different
@@ -1222,12 +1316,13 @@ export function judge(r, box, region) {
   const width = median(ms.map((m) => m.w)) * s;
   const soft = r.soft > (RULES.softFor * width) / s ? r.soft : 0;
   const hazy = soft > RULES.softAsk;
+  const blur = s <= 1 && r.soft > 0 && r.soft < RULES.crisp ? RULES.blurCrisp : RULES.blur;
   const bare = unmarked(r, ms, box, region);
   let flag = "ok";
   if (count < RULES.minMarks && second < RULES.minMarks)
     flag = thread / ((W * H * 4) / (s * s)) > 0.12 ? "tight" : "none";
   else if (width && width < RULES.thin && s > 0.95) flag = "far";
-  else if (soft > RULES.soft || (r.sharp < RULES.blur && (sure < RULES.blurSure || agree < RULES.tightAgree)))
+  else if (soft > RULES.soft || (r.sharp < blur && (sure < RULES.blurSure || agree < RULES.tightAgree)))
     flag = "blur";
   else if (
     sure < RULES.tightSure ||

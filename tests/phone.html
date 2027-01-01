@@ -59,7 +59,7 @@
       }
       const { report } = await import("./lib/report.js");
       const { count, around, warm, VERSION } = await import("../engine/counter.js");
-      const { flowers, middleFlower, regionOf, regionFrom, boxOf, RULES } =
+      const { flowers, middleFlower, regionOf, regionFrom, boxOf, closer } =
         await import("../engine/count.js");
       const { readVideo, pace } = await import("../engine/video.js");
       const { openPhoto, toBlob } = await import("../app/photo.js");
@@ -96,11 +96,7 @@
         const g = middleFlower(flowers(w.all, w.thread), c.width, c.height);
         if (!g || ["none", "far"].includes(w.flag)) return w;
         const r = regionOf(w.all, g.idx, c.width, c.height);
-        return count(c, {
-          area: around(boxOf(r), c),
-          region: r,
-          from: w.width ? (w.scale * RULES.want) / w.width : 0,
-        });
+        return count(c, { area: around(boxOf(r), c), region: r, ...closer(w) });
       }
       let photo = null;
       let took = "";
@@ -130,11 +126,7 @@
         const c = await openPhoto("satin.jpg");
         const w = await count(c);
         const region = regionFrom(S.ring, c.width, c.height);
-        const r = await count(c, {
-          area: around(boxOf(region), c),
-          region,
-          from: w.width ? (w.scale * RULES.want) / w.width : 0,
-        });
+        const r = await count(c, { area: around(boxOf(region), c), region, ...closer(w) });
         return [
           !!r.rows && Math.abs(r.count / S.true - 1) <= 0.12,
           `${r.count} threads (${S.true} were drawn) in ${s()}`,

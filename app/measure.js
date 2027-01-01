@@ -17,6 +17,7 @@ import {
   join,
   bundle,
   lined,
+  closer,
   RULES,
 } from "../engine/count.js";
 import { openPhoto, whyShut, toBlob, thumb, shrinkTo } from "./photo.js";
@@ -116,11 +117,7 @@ async function example() {
     const w = f.photo.width;
     const hh = f.photo.height;
     const region = regionOf(f.whole.all, middleFlower(f.groups, w, hh).idx, w, hh);
-    const got = await count(f.photo, {
-      area: around(boxOf(region), f.photo),
-      region,
-      from: (f.whole.scale * RULES.want) / f.whole.width,
-    });
+    const got = await count(f.photo, { area: around(boxOf(region), f.photo), region, ...closer(f.whole) });
     const lines = lined(got.marks).map((m) => ({ ...m }));
     Object.assign(f, { region, got, marks: lines, lines });
   }
@@ -640,13 +637,14 @@ function checkStep(view) {
     if (!bx && !whole) return toast(t("hintPick"));
     busy = true;
     const more = f.adding && !whole && f.region;
-    const from = f.whole.width ? (f.whole.scale * RULES.want) / f.whole.width : 0;
     b.busy(t("counting"));
     paint();
     try {
       if (region && !more) b.set({ region, marks: [], focus: bx });
       // the first count is of the flower Sooi picked by itself
-      const r = whole ? f.whole : await count(f.photo, { area: around(bx, f.photo), region, from });
+      const r = whole
+        ? f.whole
+        : await count(f.photo, { area: around(bx, f.photo), region, ...closer(f.whole) });
       if (gone) return;
       if (group && !f.got) f.tight = r.flag === "tight";
       if (more) {

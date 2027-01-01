@@ -4,7 +4,7 @@
 // Her speed comes from the time between stitches, not from the length of the video: at 5 a minute, one stitch
 // cut off at the end would otherwise change the price by a fifth.
 import { count } from "./counter.js";
-import { RULES, lab, unlike, mean, median } from "./count.js";
+import { closer, lab, unlike, mean, median } from "./count.js";
 import { align, back, moveMark, join, newStitches, everyNew, appeared, readable, SAME } from "./align.js";
 const LOOKS = 5;
 const BETWEEN = 12;
@@ -56,12 +56,7 @@ const jump = async (v, to) => {
   silent = told ? 0 : silent + 1;
 };
 
-export async function readVideo(
-  src,
-  step = () => {},
-  stop = () => false,
-  { thr = THR, want = RULES.want, watch } = {},
-) {
+export async function readVideo(src, step = () => {}, stop = () => false, { thr = THR, want, watch } = {}) {
   // a sample is fetched whole first, because a plain server can't jump to its end
   const file = typeof src === "string" ? await (await fetch(src)).blob() : src;
   const url = URL.createObjectURL(file);
@@ -83,7 +78,7 @@ export async function readVideo(
     const k = Math.min(1, SIDE / Math.max(v.videoWidth, v.videoHeight));
     const total = 2 * LOOKS + BETWEEN + 2 * FINER;
     if (!(D >= SHORT)) return { why: "short", seconds: D || 0 };
-    let from = 0;
+    let near = {};
     let done = 0;
     let best = null;
     const look = async (t) => {
@@ -97,8 +92,8 @@ export async function readVideo(
       const x = c.getContext("2d", { willReadFrequently: true });
       x.drawImage(v, 0, 0, c.width, c.height);
       // starting at the zoom that suited the last picture, one look at this one is enough
-      const r = await count(c, { maps: true, from, thr });
-      if (r.marks.length >= 5 && r.width) from = (r.scale * want) / r.width;
+      const r = await count(c, { maps: true, ...near, thr });
+      if (r.marks.length >= 5) near = closer(want ? { ...r, want } : r);
       return { c, x, r, t: to };
     };
     const lay = (l) => {

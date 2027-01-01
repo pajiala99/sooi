@@ -151,7 +151,7 @@ async function see(px, w, h, s, box = { x: 0, y: 0, w, h }) {
   return { o, H, W };
 }
 
-async function count({ id, px, w, h, box, region, from, maps, middle, thr }) {
+async function count({ id, px, w, h, box, region, from, want, maps, middle, thr }) {
   await ready();
   px = new Uint8ClampedArray(px);
   const t0 = performance.now();
@@ -166,6 +166,7 @@ async function count({ id, px, w, h, box, region, from, maps, middle, thr }) {
     from,
     thr,
     middle,
+    want,
   );
   rules.tint(r, px, w, h);
   let thread = null;
@@ -196,6 +197,7 @@ async function count({ id, px, w, h, box, region, from, maps, middle, thr }) {
     ...j,
     all: r.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y })),
     scale: r.scale,
+    want: r.want,
     tried: r.tried,
     dropped: r.dropped || 0,
     cloth: r.cloth || null,

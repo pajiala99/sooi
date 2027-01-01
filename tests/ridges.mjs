@@ -39,11 +39,7 @@ if (process.env.PART) {
     if (!j) {
       see ||= await open();
       const all = await count(see, px, w, h);
-      const one = await count(see, part, W, H, {
-        region,
-        box: { x, y },
-        from: all.width ? (all.scale * rules.RULES.want) / all.width : 0,
-      });
+      const one = await count(see, part, W, H, { region, box: { x, y }, ...rules.closer(all) });
       j = {
         k: r.k,
         count: one.count,

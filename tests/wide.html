@@ -37,7 +37,7 @@
     //    /tests/wide.html?set=round&rows=/engine/model/rows.onnx      also shows what the thread reader alone finds in the drawn line, believed or not
     //    window.look(address, {area: [x, y, w, h]})      one photo, or a part of it (shares of its width and height, 0 to 1), to look closer the way she would by coming nearer
     import { count, around } from "../engine/counter.js";
-    import { flowers, middleFlower, apart, regionOf, regionFrom, boxOf } from "../engine/count.js";
+    import { flowers, middleFlower, apart, regionOf, regionFrom, boxOf, closer } from "../engine/count.js";
     import { openPhoto, strokes, veil } from "../app/photo.js";
     import { ridges } from "../engine/ridges.js";
     const net = new URLSearchParams(location.search).get("rows");
@@ -108,21 +108,13 @@
           c.width,
           c.height,
         );
-        one = await count(c, {
-          area: around(boxOf(region), c),
-          region,
-          from: all.width ? (all.scale * 10) / all.width : 0,
-        });
+        one = await count(c, { area: around(boxOf(region), c), region, ...closer(all) });
       } else if (!["none", "far"].includes(all.flag)) {
         const fs = flowers(all.all, all.thread);
         const g = !apart(fs) && middleFlower(fs, c.width, c.height);
         if (g) {
           region = regionOf(all.all, g.idx, c.width, c.height);
-          one = await count(c, {
-            area: around(boxOf(region), c),
-            region,
-            from: all.width ? (all.scale * 10) / all.width : 0,
-          });
+          one = await count(c, { area: around(boxOf(region), c), region, ...closer(all) });
         }
       }
       const near =

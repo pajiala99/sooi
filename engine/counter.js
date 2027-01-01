@@ -1,7 +1,7 @@
 // What the pages call. count(photo) sends the pixels to the worker and gives back the marks, the count and
 // whether to trust it.
 // change this whenever the model or the rules change. It is written into everything a phone hands over
-export const VERSION = "10";
+export const VERSION = "11";
 let worker = null;
 let next = 1;
 const open = new Map();
@@ -35,10 +35,10 @@ export const warm = () => ask({ warm: true });
 
 // photo: a canvas. area: {x, y, w, h} to count in (default: all of it). region: the chosen flower, from
 // regionOf() or regionFrom(). middle: for the live camera. "one" counts the flower nearest the middle and says
-// where it is (box), "all" counts everything.
+// where it is (box), "all" counts everything. from, want: closer(the first count), for the second one.
 export async function count(
   photo,
-  { area, region = null, from = 0, maps = false, middle = "", thr, look } = {},
+  { area, region = null, from = 0, want, maps = false, middle = "", thr, look } = {},
 ) {
   const b = area || { x: 0, y: 0, w: photo.width, h: photo.height };
   const x = Math.max(0, Math.floor(b.x));
@@ -46,7 +46,7 @@ export async function count(
   const w = Math.min(photo.width - x, Math.ceil(b.w));
   const h = Math.min(photo.height - y, Math.ceil(b.h));
   const px = photo.getContext("2d", { willReadFrequently: true }).getImageData(x, y, w, h).data.buffer;
-  return ask({ px, w, h, box: { x, y }, region, from, maps, middle, thr }, [px], look);
+  return ask({ px, w, h, box: { x, y }, region, from, want, maps, middle, thr }, [px], look);
 }
 
 // A box with some room around it, for a closer second look at one flower.

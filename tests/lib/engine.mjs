@@ -70,14 +70,7 @@ export async function flower(see, px, w, h) {
   const part = new Uint8ClampedArray(W * H * 4);
   for (let j = 0; j < H; j++)
     part.set(px.subarray(((j + y) * w + x) * 4, ((j + y) * w + x + W) * 4), j * W * 4);
-  return {
-    ...(await count(see, part, W, H, {
-      region,
-      box: { x, y },
-      from: whole.width ? (whole.scale * rules.RULES.want) / whole.width : 0,
-    })),
-    whole,
-  };
+  return { ...(await count(see, part, W, H, { region, box: { x, y }, ...rules.closer(whole) })), whole };
 }
 // see: what open() gave. px: RGBA pixels.
 export async function count(
@@ -85,9 +78,9 @@ export async function count(
   px,
   w,
   h,
-  { region = null, from = 0, box = { x: 0, y: 0 }, read = null } = {},
+  { region = null, from = 0, want, box = { x: 0, y: 0 }, read = null } = {},
 ) {
-  const r = await rules.measure((s, part) => see(px, w, h, s, part), w, h, from);
+  const r = await rules.measure((s, part) => see(px, w, h, s, part), w, h, from, undefined, false, want);
   rules.tint(r, px, w, h);
   let j = rules.judge(r, box, region);
   if (read) j = await side.second(j, r.scale, px, w, h, region, box, read);
@@ -101,6 +94,7 @@ export async function count(
       s: r.scale / 2,
     },
     scale: r.scale,
+    want: r.want,
     tried: r.tried,
     dropped: r.dropped || 0,
   };

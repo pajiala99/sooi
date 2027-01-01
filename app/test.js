@@ -4,7 +4,7 @@ import { h, btn, dialog, field, toast, sampleTag } from "../shared/ui.js";
 import { t, day } from "../shared/words.js";
 import { all, put, del, id } from "../shared/store.js";
 import { count, around, warm } from "../engine/counter.js";
-import { flowers, middleFlower, regionOf, regionFrom, boxOf, mean, RULES } from "../engine/count.js";
+import { flowers, middleFlower, regionOf, regionFrom, boxOf, mean, closer } from "../engine/count.js";
 import { photoButtons, digits } from "./measure.js";
 import { openPhoto, whyShut, thumb } from "./photo.js";
 import { board, nearest } from "./board.js";
@@ -164,11 +164,7 @@ function add(view) {
     region = g;
     b.set({ region: g, marks: [], focus: bx });
     try {
-      got = await count(photo, {
-        area: around(bx, photo),
-        region: g,
-        from: whole.width ? (whole.scale * RULES.want) / whole.width : 0,
-      });
+      got = await count(photo, { area: around(bx, photo), region: g, ...closer(whole) });
     } catch (e) {
       console.error(e);
       got = null;

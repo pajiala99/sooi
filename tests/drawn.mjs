@@ -69,11 +69,7 @@ if (process.env.PART) {
           +(cy + (b - cy) * 1.05).toFixed(2),
         ]);
         cut(ring);
-        const n = await count(see, part, W, H, {
-          region,
-          box: { x, y },
-          from: all.width ? (all.scale * rules.RULES.want) / all.width : 0,
-        });
+        const n = await count(see, part, W, H, { region, box: { x, y }, ...rules.closer(all) });
         f = {
           k: r.k,
           ring,

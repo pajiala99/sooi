@@ -4,7 +4,6 @@ import { h, icon, btn } from "../shared/ui.js";
 import { t } from "../shared/words.js";
 import { price, rs } from "../shared/price.js";
 import { count, warm } from "../engine/counter.js";
-import { RULES } from "../engine/count.js";
 import { SAME } from "../engine/align.js";
 import {
   N,
@@ -367,9 +366,10 @@ export default function (view, { back = false, speed = null, take }) {
     const thread = answer?.width
       ? (answer.width / answer.scale) * Math.hypot(drawn?.a ?? 1, drawn?.b ?? 0)
       : 0;
-    const from = sure && thread ? RULES.want / thread : 0;
+    const want = answer?.want;
+    const from = sure && thread ? want / thread : 0;
     const area = sure && drawn ? around(answer.box, drawn, answer.side) : null;
-    count(shot, { middle: back ? "all" : "one", from, area })
+    count(shot, { middle: back ? "all" : "one", from, want: from ? want : undefined, area })
       .then((got) => {
         if (gone || !stream || hold !== mine) return;
         // one answer that does not fit is not believed until the next one says the same
