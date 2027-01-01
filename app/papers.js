@@ -1,7 +1,7 @@
 // The three papers made from one measured flower: the proof picture for the trader, the tag for a craft shop,
 // the record for an exporter.
 import { h, btn, save, toast, sampleTag, LOGO } from "../shared/ui.js";
-import { t, day, getLang } from "../shared/words.js";
+import { t, day, getLang, address } from "../shared/words.js";
 import { get, settings } from "../shared/store.js";
 import { rs, one, clock, pieces, paysADay } from "../shared/price.js";
 import { pack, tagText, drawMap, unpack, MOST } from "../shared/map.js";
@@ -122,7 +122,7 @@ async function drawProof(f, photo, region) {
   if (g) x.drawImage(g, L, 34, 66, 66);
   const lw = line("Sooi", 84, `600 46px ${serif}`, "#1B1A17", L + 84);
   line("सुई", 84, `500 32px ${sans}`, "#5B5750", L + 98 + lw);
-  line(day(f.at), 82, `400 28px ${sans}`, "#5B5750", W - L, true);
+  line([address(), day(f.at)].filter(Boolean).join(" · "), 82, `400 28px ${sans}`, "#5B5750", W - L, true);
   picture(x, f, photo, region, L, IY, IW, IH, 1.25);
   let y = IY + IH + 84;
   line(t("pcHead", { n: f.count }), y, `600 56px ${serif}`, "#1B1A17");
@@ -363,7 +363,7 @@ async function record(view, f, photo, region) {
           "div",
           {},
           h("b", {}, t("recTitle")),
-          h("small", {}, no + " · " + day(f.at)),
+          h("small", {}, [no, day(f.at), address()].filter(Boolean).join(" · ")),
           f.sample && sampleTag(),
         ),
       ),

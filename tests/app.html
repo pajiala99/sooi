@@ -801,6 +801,28 @@
       is(g?.n, 42, "and the number of flowers");
       is(g?.m?.length, n, "and every stitch");
       is(g?.w, "Test Name", "and her name, because it was switched on");
+      const shopper = document.createElement("iframe");
+      shopper.style.cssText = "width:320px;height:844px;border:0";
+      shopper.src = got;
+      document.body.append(shopper);
+      const seen = () => shopper.contentDocument;
+      await until(() => seen()?.querySelector(".guide a"), "what a shopper sees");
+      say(
+        seen().body.innerText.includes(String(n)) && seen().querySelector("canvas"),
+        "a shopper sees the count and the stitches",
+      );
+      is(
+        seen().querySelector(".guide a").href,
+        w().location.href.split(/[?#]/)[0],
+        "and a way into the app for women who embroider",
+      );
+      const page = seen().documentElement;
+      say(
+        page.scrollWidth <= page.clientWidth,
+        "nothing sticks out on a small phone",
+        page.scrollWidth + " wide",
+      );
+      shopper.remove();
       all("input[type=checkbox]")[0].click();
       await sleep(60);
       const g2 = readTag((await read(d().querySelector(".tagcard svg[aria-label=QR]"))).split("tag/")[1]);
@@ -1135,6 +1157,19 @@
       );
       await type(T("setWage"), "abc");
       is((await store()).settings().wageDay, null, "nonsense goes back to the Punjab wage");
+      await go("more");
+      let sent = null;
+      Object.defineProperty(w().navigator, "share", {
+        configurable: true,
+        value: async (what) => void (sent = what),
+      });
+      await click(T("pass"));
+      say(
+        sent?.url === w().location.href.split(/[?#]/)[0] && sent.text === T("passText"),
+        "she can send the app to a friend",
+        sent?.url,
+      );
+      await go("settings");
       await click(T("setWipe"));
       await sleep(60);
       [...d().querySelectorAll(".sheet button")].find((q) => q.textContent.trim() === T("setWipe")).click();

@@ -1,5 +1,5 @@
 // Small things several screens need: her wage setting, what an offer pays a day, and the table of flowers.
-import { h, sampleTag } from "../shared/ui.js";
+import { h, btn, toast, sampleTag } from "../shared/ui.js";
 import { t, getLang } from "../shared/words.js";
 import { settings } from "../shared/store.js";
 import { WAGE, paysADay, fair, rs, clock } from "../shared/price.js";
@@ -15,6 +15,25 @@ export const credit = (c) => (!c ? null : c.drawn ? t("drawnPic") : t("sampleBy"
 export const time = (m) => clock(m, getLang());
 export const how = (k) =>
   t({ video: "byVideo", taps: "byTaps", typed: "byHand", sample: "bySample" }[k] || "byHand");
+// hands the app's address to another woman, with the phone's own list of apps to send it with
+async function pass() {
+  const url = location.href.split(/[?#]/)[0];
+  const text = t("passText");
+  if (navigator.share)
+    try {
+      return await navigator.share({ title: "Sooi", text, url });
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  try {
+    await navigator.clipboard.writeText(text + " " + url);
+    toast(t("passCopied"));
+  } catch {
+    toast(url);
+  }
+}
+export const passOn = () =>
+  h("p", { class: "row", style: "margin-top:18px" }, btn(t("pass"), pass, { ic: "share" }));
 export function state(f) {
   const min = rs(Math.round(wage().day));
   if (f.offer == null) return h("span", { class: "status" }, t("noOffer"));

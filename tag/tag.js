@@ -35,6 +35,12 @@ const W = {
     "Counted from a photo of the piece. The maker checked the count.",
     "कपड़े की फ़ोटो से गिना गया। गिनती बनाने वाली ने जाँची।",
   ],
+  you: ["Do you embroider too?", "आप भी कढ़ाई करती हैं?"],
+  you2: [
+    "Sooi counts the stitches in your own photo and tells you the least to ask for. It is free.",
+    "सुई ऐप आपकी फ़ोटो में टाँके गिनता है और बताता है कि कम से कम कितना माँगना है। यह मुफ़्त है।",
+  ],
+  open: ["Open Sooi", "ऐप खोलिए"],
 };
 let hi = (navigator.language || "").startsWith("hi");
 let upto = -1;
@@ -181,6 +187,12 @@ function show() {
         ),
         h("p", { class: "small faint", style: "margin-top:12px" }, say("sum")),
       ),
+    ),
+    h(
+      "section",
+      { class: "guide" },
+      h("div", {}, h("h2", {}, say("you")), h("p", {}, say("you2"))),
+      h("div", { class: "paths" }, btn(say("open"), null, { href: "../", ic: "camera" })),
     ),
   );
 }

@@ -84,6 +84,19 @@ test("time in words", () => {
   assert.equal(P.clock(9.8, "hi"), "9 मिनट 48 सेकंड");
 });
 
+test("the address on a paper is the public one, and none while the app runs at home", () => {
+  assert.equal(W.address("sooi.onrender.com"), "sooi.onrender.com");
+  for (const home of [
+    "",
+    "localhost:8795",
+    "127.0.0.1:80",
+    "192.168.1.7:8795",
+    "[::1]:8795",
+    "macbook.local:8795",
+  ])
+    assert.equal(W.address(home), "", home);
+});
+
 // the tag
 const marks = Array.from({ length: 49 }, (_, i) => ({
   x: 300 + 200 * Math.cos(i),

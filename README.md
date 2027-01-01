@@ -75,7 +75,8 @@ All of this runs inside the phone's browser and keeps working with no internet.
   [uses the same sum](https://www.gov.uk/minimum-wage-different-types-work/paid-per-task-or-piece-of-work-done) for fair
   pay by the piece. What was missing for handwork is the count.
 - **Proof.** A marked photo for the trader, a tag for a craft shop with every stitch in its code, a record for an exporter,
-  and a list for a women's group that shows what each order really pays for a day.
+  and a list for a women's group that shows what each order really pays for a day. The photo and the record carry Sooi's
+  address, and the page behind a tag opens the app, so each paper can bring the next woman who embroiders.
 
 <p><img src="docs/screens/group.jpg" width="98%" alt="The group page: six sample orders of five women, what each one pays for a day of work, and the three that pay less than the lowest legal wage"></p>
 

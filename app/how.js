@@ -3,6 +3,7 @@ import { h, icon, btn } from "../shared/ui.js";
 import { t, getLang } from "../shared/words.js";
 import { SAMPLES, BACK } from "../samples/index.js";
 import { tell, lines } from "./aloud.js";
+import { passOn } from "./common.js";
 const T = {
   sub: ["From one photo to the least to ask for.", "एक फ़ोटो से उस दाम तक, जो कम से कम माँगना है।"],
   steps: [
@@ -152,5 +153,6 @@ export default async function (view) {
         }),
       ),
     ),
+    passOn(),
   );
 }

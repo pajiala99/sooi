@@ -23,6 +23,11 @@ export const day = (iso, l = lang) =>
       })
     : "";
 
+// the app's address, to print on a paper that leaves the phone. Nothing while the app runs on a computer at
+// home, where the address would lead nobody anywhere
+export const address = (host = globalThis.location?.host || "") =>
+  /^(localhost|[\d.]+|\[.*\]|.*\.(local|test))?(:\d+)?$/.test(host) ? "" : host;
+
 export const W = {
   // places
   home: ["Home", "शुरू"],
@@ -48,6 +53,12 @@ export const W = {
   del: ["Delete", "मिटाइए"],
   done: ["Done", "हो गया"],
   yes: ["Yes", "हाँ"],
+  pass: ["Send Sooi to a friend", "यह ऐप किसी सहेली को भेजिए"],
+  passText: [
+    "Sooi counts the stitches in a photo of hand embroidery and tells you the least to ask for. It is free.",
+    "सुई ऐप हाथ की कढ़ाई की फ़ोटो में टाँके गिनता है और बताता है कि कम से कम कितना माँगना है। यह मुफ़्त है।",
+  ],
+  passCopied: ["Copied. Paste it into a message.", "कॉपी हो गया। अब इसे मैसेज में पेस्ट कीजिए।"],
 
   // home
   homeTitle: ["Your work", "आपका काम"],
