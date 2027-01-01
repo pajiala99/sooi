@@ -855,7 +855,8 @@ test("the front page, the README and the tech note give the same figures, and th
       "286",
       "5.0%",
       "12.7%",
-      "4.1%",
+      "2.7%",
+      "5 to 9 seconds",
       "843,027",
       "302,555",
       "1.7 MB",
@@ -975,5 +976,22 @@ test("it looks only at the flower, and sees when the flower goes on", () => {
   assert.equal(A.spills({ ...box, x: a.x }, a, 1000), true);
   assert.equal(A.spills({ x: 0, y: 10, w: 300, h: 300 }, { x: 0, y: 0, w: 400, h: 400 }, 1000), false);
   assert.equal(A.spills(box, null, 1000), false);
+});
+test("the thread hanging from the needle is not a new stitch", () => {
+  const mark = (x, y, p) => ({ x, y, t: 0, L: 40, w: 10, p });
+  const old = [0, 1, 2, 3, 4, 5].map((k) => mark(100, 100 + 12 * k, 0.84));
+  const made = mark(100, 172, 0.83);
+  const hanging = mark(100, 184, 0.45);
+  const look = (t, marks) => ({
+    t,
+    marks,
+    sees: (x, y) => (marks.some((m) => Math.abs(m.y - y) < 6 && Math.abs(m.x - x) < 20) ? "thread" : "cloth"),
+  });
+  const looks = [0, 5, 10, 15, 20, 25].map((t) =>
+    look(t, [...old, ...(t >= 10 ? [made] : []), ...(t >= 20 ? [hanging] : [])]),
+  );
+  const late = [...old, { ...made, g: true }, { ...hanging, g: true }];
+  const fresh = G.everyNew(late, looks).map((m) => m.y);
+  assert.deepEqual(fresh, [172]);
 });
 console.log(`${n} checks passed`);

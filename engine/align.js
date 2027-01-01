@@ -283,6 +283,10 @@ export const join = (looks) =>
 // The working thread or a finger often lies over the newest stitches at the end, so a stitch counts when
 // several pictures saw it on a place that was bare cloth before; the ones that only the last pictures show
 // are added to these.
+// The thread hanging from the needle can lie still long enough to pass for a stitch. But it is thinner and
+// loose, so the network is far less sure of it than of the stitches around it: 0.54 of the usual where 291
+// real new stitches in 46 drawn videos had 0.85 or more.
+const SURE = 0.7;
 export function everyNew(late, looks) {
   const lay = (ms) => gridOf(ms, Math.max(median(ms.map((m) => m.L)), 3 * median(ms.map((m) => m.w))) || 1);
   const old = late.filter((m) => !m.g && !m.lone);
@@ -312,7 +316,11 @@ export function everyNew(late, looks) {
     return saw >= 2 && saw >= could * 0.4;
   });
   const S = lay(seen);
-  return [...seen.map((m) => ({ ...m, g: true })), ...late.filter((m) => m.g && twin(m, seen, S, 1.15) < 0)];
+  const usual = median(old.map((m) => m.p));
+  return [
+    ...seen.map((m) => ({ ...m, g: true })),
+    ...late.filter((m) => m.g && twin(m, seen, S, 1.15) < 0),
+  ].filter((m) => !(m.p < SURE * usual));
 }
 
 // early, late: what join() gave for the start and the end. before, after: the looks they came from. Marks in

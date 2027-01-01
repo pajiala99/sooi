@@ -33,12 +33,35 @@ const PICS = [real, path.join(real, "refuse")].flatMap((d) =>
     .filter((f) => /\.(jpg|png)$/.test(f))
     .map((f) => path.join(d, f)),
 );
+// How many lines lie on a stitch marked by eye, each stitch used once: its middle no further along the line
+// than the line's end, and no more than three quarters of a thread to the side. A line gives its stitch up if
+// it can take another, so this is the largest number of pairs there is.
+function pairs(lines, stitches) {
+  const near = lines.map((m) => {
+    const [c, s] = [Math.cos(m.t), Math.sin(m.t)];
+    return stitches.flatMap(([x, y], j) => {
+      const [u, v] = [x - m.x, y - m.y];
+      return Math.hypot((u * c + v * s) / (0.5 * m.L), (v * c - u * s) / (0.75 * m.w)) <= 1 ? [j] : [];
+    });
+  });
+  const taken = new Map();
+  const find = (i, seen) =>
+    near[i].some((j) => {
+      if (seen.has(j)) return false;
+      seen.add(j);
+      if (taken.has(j) && !find(taken.get(j), seen)) return false;
+      taken.set(j, i);
+      return true;
+    });
+  lines.forEach((_, i) => find(i, new Set()));
+  return taken.size;
+}
 const pixels = (f) => path.join(dir, path.basename(f).replace(/\.\w+$/, ".raw"));
 // photos that must never get a price: too far, too blurred, or not embroidery
 for (const f of PICS.map((f) => path.basename(f)).sort())
   if (f.startsWith("no-")) JOBS.push([f.replace(/\.\w+$/, ""), null]);
 if (process.env.PART) {
-  const { open, count, flower, raw } = await import("./lib/engine.mjs");
+  const { open, count, flower, raw, tell } = await import("./lib/engine.mjs");
   const see = await open(process.argv[2]);
   for (const [f, k] of JSON.parse(process.env.PART)) {
     const { w, h, px } = raw(path.join(dir, f + ".raw"));
@@ -53,12 +76,13 @@ if (process.env.PART) {
         (m) =>
           p.boxes.some(([a, b, c, d]) => m.x >= a && m.x <= c && m.y >= b && m.y <= d) &&
           Math.hypot(m.x - q[0], m.y - q[1]) > q[2],
-      ).length;
-    process.send({
+      );
+    await tell({
       f,
       middle: k === "middle" ? eye[f].marks.length : 0,
       eye: p ? p.marks.length : null,
-      mine: mine ?? null,
+      mine: mine ? mine.length : null,
+      hits: mine ? pairs(mine, p.marks) : null,
       ...(process.env.SAVE && {
         marks: r.marks.map((m) => [m.x, m.y, m.t, m.L, m.w, m.p].map((v) => +v.toFixed(3))),
       }),
@@ -102,6 +126,7 @@ await Promise.all(
       }),
   ),
 );
+if (out.length !== JOBS.length) throw new Error(`${JOBS.length - out.length} pictures did not come back`);
 // SAVE=file.json keeps every mark, to draw them over the photo
 if (process.env.SAVE) fs.writeFileSync(process.env.SAVE, JSON.stringify(out));
 const place = (r) => JOBS.findIndex((j) => j[0] === r.f && (j[1] === "middle") === !!r.middle);
@@ -115,6 +140,12 @@ for (const r of out)
 const e = out.filter((r) => r.eye);
 console.log(
   `five places: ${e.reduce((s, r) => s + r.mine, 0)} of ${e.reduce((s, r) => s + r.eye, 0)}, average miss ${((100 * e.reduce((s, r) => s + Math.abs(r.mine / r.eye - 1), 0)) / e.length).toFixed(1)}%`,
+);
+const hits = e.reduce((s, r) => s + r.hits, 0);
+const lines = e.reduce((s, r) => s + r.mine, 0);
+const stitches = e.reduce((s, r) => s + r.eye, 0);
+console.log(
+  `line by line: ${hits} of ${lines} lines are on a stitch (${((100 * hits) / lines).toFixed(0)}%), ${hits} of ${stitches} stitches have a line (${((100 * hits) / stitches).toFixed(0)}%)`,
 );
 const m = out.filter((r) => r.middle);
 const off = m.filter((r) => Math.abs(r.all / r.middle - 1) > 0.2);

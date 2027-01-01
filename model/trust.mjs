@@ -13,7 +13,7 @@ const T = JSON.parse(fs.readFileSync(dir + "/truth.json"));
 const JOBS = Math.max(1, +process.env.JOBS || 2);
 const main = new Map(JSON.parse(fs.readFileSync(dir + "/main.json")).map((j) => [j.k, j]));
 if (process.env.PART) {
-  const { raw, rules, reader, side } = await import("../tests/lib/engine.mjs");
+  const { raw, rules, reader, side, tell } = await import("../tests/lib/engine.mjs");
   const read = await reader(path.resolve(process.argv[3]));
   for (const r of T.filter((_, i) => i % JOBS === +process.env.PART - 1)) {
     const { w, h, px } = raw(`${dir}/${String(r.k).padStart(3, "0")}.raw`);
@@ -29,7 +29,7 @@ if (process.env.PART) {
       { x: 0, y: 0 },
     );
     const looks = q?.looks || [];
-    process.send({
+    await tell({
       k: r.k,
       shape: r.shape,
       true: r.true,

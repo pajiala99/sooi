@@ -27,6 +27,9 @@ const { shrink, see } = new Function(
     "see" +
     "; return f(...a); } };",
 ).call(null, ort, null);
+// Hands a result to the script that started this process. Wait for it: a process that ends at once can lose
+// its last messages.
+export const tell = (m) => new Promise((yes, no) => process.send(m, (e) => (e ? no(e) : yes())));
 export async function open(model = path.join(root, "engine/model/counter.onnx")) {
   const session = await ort.InferenceSession.create(new Uint8Array(fs.readFileSync(model)), {
     executionProviders: ["wasm"],

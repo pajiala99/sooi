@@ -1,4 +1,4 @@
-// The sums behind the price. Every figure has a source in the deck's notes (SOURCES_AND_JURY_ANSWERS.md).
+// The sums behind the price. Where each figure comes from is at the end of the page "How it works" (app/how.js).
 // lowest legal wage, unskilled work: Rs 13,486 a month over 26 days
 export const WAGE = { place: "Punjab", day: 518.69, hour: 64.83, hours: 8, from: "2026-05-01" };
 // Ethical Trading Initiative, Setting fair piece rates for homeworkers (2013): minimum wage / output x 120 /

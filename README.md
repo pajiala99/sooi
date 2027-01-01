@@ -87,12 +87,13 @@ with every stitch marked. A count she corrects is kept for teaching only if she 
 
 | Tested on | Result |
 |---|---|
-| One real shawl, five places | 241 stitches marked, 252 by eye, 7.0% off on average. Not a fair test, because settings were chosen on this shawl |
+| One real shawl, five places | 241 stitches marked, 252 by eye, 7.0% off on average. 94% of the lines are on a stitch, and 90% of the stitches have a line. Not a fair test, because settings were chosen on this shawl |
 | A real daisy in satin stitch it had never seen, with a line around each petal | 8 of the 10 petals that can be counted by eye got a count, 5.5% off on average, worst 11%. The rest got no number |
 | Ten photos of other people's embroidery | From the photo alone none got a price. With a line around one petal, two were counted: 36 of 37 and 36 of 38 |
 | 11 pictures that must get no price | 11 refused |
 | 336 clear photos drawn by our own code, never used before | 286 priced. 5.0% off on patterns like the shawl, 12.7% on others |
-| 15 one-minute videos drawn by our own code | Her speed was 4.1% off on average, worst 19% |
+| 30 one-minute videos drawn by our own code | Her speed was 2.7% off on average, worst 16% |
+| A browser slowed down to the speed of a ₹9,000 phone | One flower in 5 to 9 seconds, a one-minute video in 25 to 39. This is an estimate, not a real phone |
 
 "By eye" means marked on enlarged photos by an AI assistant. Nobody has checked those counts with the cloth in hand yet.
 [NOTES.md](NOTES.md) has every figure with the command that gives it again.

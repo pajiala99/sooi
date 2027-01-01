@@ -12,7 +12,7 @@ const me = fileURLToPath(import.meta.url);
 const root = path.join(path.dirname(me), "..");
 const dir = path.resolve(process.env.PHOTOS || path.join(root, "data/photos"));
 if (process.env.PART) {
-  const { open, count, raw } = await import("./lib/engine.mjs");
+  const { open, count, raw, tell } = await import("./lib/engine.mjs");
   Object.assign((await import("../engine/count.js")).RULES, JSON.parse(process.env.RULES || "{}"));
   const see = await open(process.argv[2]);
   const list = JSON.parse(process.env.PART);
@@ -20,7 +20,7 @@ if (process.env.PART) {
     const { w, h, px } = raw(path.join(dir, String(r.k).padStart(3, "0") + ".raw"));
     const t = performance.now();
     const j = await count(see, px, w, h);
-    process.send({
+    await tell({
       ...r,
       count: j.count,
       second: j.second,

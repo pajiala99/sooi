@@ -20,7 +20,7 @@ const JOBS = Math.max(1, +process.env.JOBS || 2);
 const kept = path.join(dir, "main.json");
 const had = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept)) : [];
 if (process.env.PART) {
-  const { open, count, raw, rules, reader, side } = await import("./lib/engine.mjs");
+  const { open, count, raw, rules, reader, side, tell } = await import("./lib/engine.mjs");
   const { around } = await import("../engine/counter.js");
   const read = await reader();
   let see = null;
@@ -70,7 +70,7 @@ if (process.env.PART) {
     const app = side.settle(j, q);
     const L = r.lab.map((l) => l[3]).sort((a, c) => a - c)[r.lab.length >> 1];
     const gap = r.gap || spacing(r.lab);
-    process.send({
+    await tell({
       main: j,
       row: {
         k: r.k,

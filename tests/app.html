@@ -1259,6 +1259,8 @@
         if (/[A-Za-z{}]/.test(s)) odd.push(i + ": " + s.match(/[A-Za-z{}]+/)[0]);
         if (d().documentElement.scrollWidth > 320) odd.push(i + " is too wide");
       }
+      // the parts after this one start without the tour
+      await click(T("tourEnd"));
       lang = "en";
       say(!odd.length, "nine cards in Hindi, on a screen 320 wide", odd.join("; "));
     },

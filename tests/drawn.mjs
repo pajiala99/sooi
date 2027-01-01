@@ -16,7 +16,7 @@ const num = (k) => String(k).padStart(3, "0");
 const kept = path.join(dir, "first.json");
 const had = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept)) : [];
 if (process.env.PART) {
-  const { open, count, raw, rules, reader, side } = await import("./lib/engine.mjs");
+  const { open, count, raw, rules, reader, side, tell } = await import("./lib/engine.mjs");
   const { around } = await import("../engine/counter.js");
   const read = await reader();
   let see = null;
@@ -98,7 +98,7 @@ if (process.env.PART) {
       }
     }
     if (f.none || process.env.FIRST) {
-      process.send({ first: f, row: { ...r, none: !!f.none } });
+      await tell({ first: f, row: { ...r, none: !!f.none } });
       continue;
     }
     if (!part) cut(f.ring);
@@ -108,7 +108,7 @@ if (process.env.PART) {
       ? null
       : await side.ridges(part, W, H, region, (one.width ? one.width / one.scale : 10) / 1.3, read, { x, y });
     const two = off ? one : side.settle(one, q);
-    process.send({
+    await tell({
       first: f,
       row: {
         ...r,

@@ -17,16 +17,19 @@ const PLACES = [
 export const CHROME = process.env.CHROME || PLACES.find((p) => fs.existsSync(p)) || "google-chrome";
 export const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function open(size = "1280,900", more = []) {
+// before: a program that starts Chrome in its own way, with its words
+export async function open(size = "1280,900", more = [], before = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sooi-"));
   const file = path.join(dir, "DevToolsActivePort");
   const listen = [];
   const wait = new Map();
   let n = 0;
   let ws;
+  const [first, ...rest] = [...before, CHROME];
   const child = spawn(
-    CHROME,
+    first,
     [
+      ...rest,
       "--headless=new",
       "--remote-debugging-port=0",
       `--user-data-dir=${dir}`,
@@ -67,10 +70,10 @@ export async function open(size = "1280,900", more = []) {
         m.error ? w[1](new Error(m.error.message)) : w[0](m.result);
       } else for (const f of listen) f(m);
     };
-    const send = (method, params = {}) =>
+    const send = (method, params = {}, sessionId) =>
       new Promise((yes, no) => {
         wait.set(++n, [yes, no]);
-        ws.send(JSON.stringify({ id: n, method, params }));
+        ws.send(JSON.stringify({ id: n, method, params, sessionId }));
       });
     // runs code in the page and hands back what it returns
     const run = async (code) => {
@@ -83,7 +86,7 @@ export async function open(size = "1280,900", more = []) {
         throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;
     };
-    return { port, send, run, close, on: (f) => listen.push(f) };
+    return { port, pid: child.pid, send, run, close, on: (f) => listen.push(f) };
   } catch (e) {
     await close();
     throw e;

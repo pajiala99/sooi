@@ -55,7 +55,7 @@ RESULTS = [
     ),
     (
         "One real shawl",
-        "Front: <b>241</b> stitches marked, <b>252</b> by eye, average miss 7.0%. Back: <b>207</b> marked, <b>229</b> by eye, 11.4%. Not a fair test, because we chose settings on it",
+        "Front: <b>241</b> stitches marked, <b>252</b> by eye, average miss 7.0%, and 94% of the lines are on a stitch. Back: <b>207</b> marked, <b>229</b> by eye, 11.4%. Not a fair test, because we chose settings on it",
     ),
     (
         "11 pictures to refuse",
@@ -81,7 +81,7 @@ RESULTS = [
         "135 drawn petals of satin stitch",
         "Line drawn around each: priced 99, average miss <b>11.3%</b>, one in ten more than a quarter wrong. The rest get no price",
     ),
-    ("15 drawn one-minute videos", "Her speed was <b>4.1%</b> off on average, worst 19%"),
+    ("30 drawn one-minute videos", "Her speed was <b>2.7%</b> off on average, worst 16%"),
 ]
 LIMITS = [
     (
@@ -115,12 +115,12 @@ table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;vertical-alig
 <p class="sum">stitches ÷ her speed = time &nbsp;&nbsp;·&nbsp;&nbsp; time × ₹64.83 an hour × 1.2 = least to ask for</p>
 <h2>Data used</h2><ul>
 <li><b>To teach it:</b> 158,000 pictures drawn by our own code, which knows where it put every stitch, and 6,000 drawn petals for the second network. No real photo: we found no public set of hand embroidery with every stitch marked.</li>
-<li><b>To test it:</b> real photos from Wikimedia Commons and the Met Museum, and drawn photos and videos made after everything was final.</li>
+<li><b>To test it:</b> real photos from Wikimedia Commons and the Met Museum, and drawn photos and videos that were never used for teaching.</li>
 <li><b>From her:</b> the photo stays on the phone. A count she corrects is kept for teaching only if she agrees, and leaves the phone only if she hands it over.</li>
 <li><b>Wage:</b> Punjab, unskilled work, ₹518.69 a day from 1 May 2026. The extra 20% follows the Ethical Trading Initiative's guide, so that slower work still earns it.</li></ul>
 </div><div style="padding-top:12px"><img src="proof.jpg" alt="The picture she shows the trader: 53 stitches marked on one flower"></div></div>
 <h2>AI model and API</h2><ul>
-<li><b>Our own U-Net,</b> trained from zero on a laptop. 843,027 parameters, 1.7 MB. It runs inside the phone's browser with ONNX Runtime Web and needs no internet. One flower takes half a second on our laptop.</li>
+<li><b>Our own U-Net,</b> trained from zero on a laptop. 843,027 parameters, 1.7 MB. It runs inside the phone's browser with ONNX Runtime Web and needs no internet. One flower takes half a second on our laptop, and 5 to 9 seconds in a browser slowed down to a ₹9,000 phone.</li>
 <li><b>Two counts.</b> At each spot the model gives the stitch's centre, direction, length and width, which become the marks. It also says how many stitches lie there, which adds up to a second count. If the two differ, or thread has no mark, Sooi asks her to check. If it is far off, or the photo is not sharp, there is no price.</li>
 <li><b>A second, smaller network</b> (302,555 parameters, 0.6 MB) counts threads that lie side by side, as in satin stitch, when she draws a line around one petal. She is always asked to check the lines.</li>
 <li><b>Live camera.</b> The first network also counts while she aims. Between two counts the app follows the cloth, so the lines stay on the stitches, and it says what to change: closer, more light, hold still.</li>

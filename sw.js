@@ -1,7 +1,7 @@
 // Keeps a full copy of the app on the phone, so counting, prices and papers all work with no internet.
 // The list and the name below are written by tools/offline.py. Run it after changing any file: a new name
 // makes every phone fetch the new copy.
-const NAME = "sooi-452444582a7a";
+const NAME = "sooi-bbb3b6d85f7c";
 const FILES = [
   "vendor/ort-wasm-simd-threaded.wasm",
   "engine/model/counter.onnx",
