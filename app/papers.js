@@ -7,6 +7,7 @@ import { rs, one, clock, pieces, paysADay } from "../shared/price.js";
 import { pack, tagText, drawMap, unpack, MOST } from "../shared/map.js";
 import { openPhoto, strokes, toBlob, veil } from "./photo.js";
 import { wage, time, credit } from "./common.js";
+import { tell } from "./aloud.js";
 
 export default async function (view, [kind, id]) {
   const f = await get("flowers", id);
@@ -149,6 +150,7 @@ async function proof(view, f, photo, region) {
   const file = new File([blob], `sooi-${f.count}.jpg`, { type: "image/jpeg" });
   const can = navigator.canShare?.({ files: [file] });
   const src = URL.createObjectURL(blob);
+  tell(() => t("sayProof") + " " + t(can ? "saySend" : "saySave"));
   view.append(
     h(
       "div",

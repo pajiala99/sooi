@@ -24,12 +24,14 @@ import {
 import { strokes } from "./photo.js";
 import { wage } from "./common.js";
 import { go } from "./main.js";
+import { on as aloud, read, speaks, tell as words } from "./aloud.js";
 
 // what advice() says: its icon and its words
 const SAY = {
   start: ["target", "liveTitle"],
   dark: ["sun", "aimDark"],
   still: ["hand", "aimStill"],
+  load: ["wait", "starting"],
   look: ["wait", "aimLook"],
   point: ["target", "aimPoint"],
   closer: ["zoomIn", "aimCloser"],
@@ -43,6 +45,7 @@ const WHY = {
   SecurityError: "liveBlocked",
   NotFoundError: "liveNone",
   OverconstrainedError: "liveNone",
+  counter: "failed",
 };
 const SIZE = { width: { ideal: 1920 }, height: { ideal: 1920 } };
 const ZOOM = [1, 2, 3];
@@ -54,6 +57,10 @@ let chosen = null;
 
 // the speed it writes down when it has lost the cloth
 const LOST = 1.2;
+// nothing for her to do, so nothing to say
+const SILENT = ["start", "load", "look"];
+// the same hint is said again after this long
+const AGAIN = 6000;
 
 const clock = () => performance.now();
 const square = (src, x, y, cut, side, into = document.createElement("canvas")) => {
@@ -110,7 +117,7 @@ export default function (view, { back = false, speed = null, take }) {
     shutter.disabled = true;
     forget();
   }
-  const hide = (word, again) =>
+  const hide = (word, again) => {
     cover.replaceChildren(
       h(
         "div",
@@ -120,6 +127,8 @@ export default function (view, { back = false, speed = null, take }) {
         again && btn(t("tryAgain"), () => open()),
       ),
     );
+    words(() => t(again ? word : "sayLive"), again);
+  };
   // some phones play no video before a tap, for example while they save power
   const tapped = () =>
     new Promise((ok, no) =>
@@ -159,8 +168,10 @@ export default function (view, { back = false, speed = null, take }) {
       await buttons();
       if (gone || mine !== opening) return;
       shutter.disabled = false;
-      tell("look");
+      words(hint, false);
+      tell(ready ? "look" : "load");
       look();
+      load();
     } catch (e) {
       if (!gone && mine === opening) fail(e);
     }
@@ -255,6 +266,7 @@ export default function (view, { back = false, speed = null, take }) {
     odd = false;
     agree = 0;
     pace = LOST;
+    fresh = true;
     lines.style.opacity = 0;
     show(false);
   }
@@ -303,10 +315,23 @@ export default function (view, { back = false, speed = null, take }) {
       const w = lens.clientWidth;
       lines.style.transform = `matrix(${T.a},${T.b},${-T.b},${T.a},${T.x * w},${T.y * w})`;
     }
-    tell(advice({ dark, moving, got: answer, side: answer?.side }));
+    const k = advice({ dark, moving, got: answer, side: answer?.side });
+    tell(k === "look" && !ready ? "load" : k);
+    voice(now);
   }
 
   // ---- counting ----
+  // the counter itself has to be on the phone first. Only the first visit waits for it
+  let ready = false;
+  let loading = null;
+  const load = () =>
+    (loading ||= warm().then(
+      () => (ready = true),
+      () => {
+        loading = null;
+        if (!gone) fail({ name: "counter" });
+      },
+    ));
   let asking = false;
   let asked = 0;
   let rest = 0;
@@ -397,6 +422,7 @@ export default function (view, { back = false, speed = null, take }) {
   }
   // a new hint has to hold for a moment, or the words would flicker
   let told = "";
+  let toldAt = 0;
   let next = "";
   let since = 0;
   function tell(k) {
@@ -410,12 +436,30 @@ export default function (view, { back = false, speed = null, take }) {
     const gone = told === "good" && !answer;
     if (told && !gone && now - since < (k === "good" ? 0 : 400)) return;
     told = k;
+    toldAt = now;
     const [ic, word] = SAY[k];
     says.className = "aim" + (k === "good" ? " good" : "");
     box.classList.toggle("good", k === "good");
     // the number stands only as long as what she sees is good
     if (k !== "still") show(k === "good");
     says.replaceChildren(icon(ic, "l"), t(back && k === "tight" ? "tightTitle" : word));
+  }
+  // The hints aloud, if she wants every step read: one at a time, once it has stood for a moment, and again
+  // only after a while. "Good" comes again only for another piece of cloth
+  let said = "";
+  let saidAt = 0;
+  let fresh = true;
+  const hint = () =>
+    told === "good"
+      ? t("sayGood", { n: settle(counts) })
+      : t(SILENT.includes(told) ? "sayLive" : SAY[told][1]);
+  async function voice(now) {
+    if (!aloud() || speaks() || SILENT.includes(told) || now - toldAt < 600) return;
+    if (told === said && (now - saidAt < AGAIN || (told === "good" && !fresh))) return;
+    said = told;
+    fresh = false;
+    await read(hint());
+    saidAt = clock();
   }
   function shoot() {
     if (!stream) return;
@@ -440,7 +484,7 @@ export default function (view, { back = false, speed = null, take }) {
     stop();
   }
   document.addEventListener("visibilitychange", shown);
-  warm().catch(() => {});
+  load();
   view.addEventListener("shown", () => open(), { once: true });
   return end;
 }

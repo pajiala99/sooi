@@ -57,6 +57,7 @@ const FIRST = {
   wageDay: null,
   consent: false,
   teach: false,
+  aloud: false,
   seenGuide: false,
 };
 export function settings(change) {

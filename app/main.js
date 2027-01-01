@@ -3,7 +3,7 @@
 import { h, $, icon, LOGO, btn } from "../shared/ui.js";
 import { t, setLang, getLang } from "../shared/words.js";
 import { settings } from "../shared/store.js";
-import { hush } from "../shared/say.js";
+import { talk, leave, arrive } from "./aloud.js";
 
 const PAGES = {
   "": () => import("./home.js"),
@@ -98,7 +98,7 @@ function frame() {
       h(
         "aside",
         { class: "side" },
-        brand(),
+        h("div", { class: "brandrow" }, brand(), talk()),
         btn(t("measureFlower"), null, { kind: "primary", ic: "camera", href: "#/measure" }),
         h(
           "nav",
@@ -107,7 +107,7 @@ function frame() {
         ),
         h("div", { class: "sidefoot" }, langs("sm"), net),
       ),
-      h("header", { class: "topbar" }, brand(), h("div", { class: "right" }, langs("sm"))),
+      h("header", { class: "topbar" }, brand(), h("div", { class: "right" }, talk(), langs("sm"))),
       h("main", { class: "main", id: "main" }),
       h("nav", { class: "tabs", "aria-label": t("menu") }, TABS.map(link)),
     ),
@@ -129,7 +129,7 @@ export async function render(stay = false) {
   const page = PAGES[p[0]] ? p[0] : "";
   const top = p[0] === "paper" ? "work" : page;
   const view = h("div", { class: "container", tabindex: -1 });
-  hush();
+  leave();
   await end?.();
   end = null;
   if (mine !== turn) return;
@@ -171,6 +171,7 @@ export async function render(stay = false) {
     view.focus({ preventScroll: true });
   }
   view.dispatchEvent(new Event("shown"));
+  arrive(view);
 }
 
 // the counter starts while the screen is still loading

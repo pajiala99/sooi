@@ -5,6 +5,7 @@ import { t } from "../shared/words.js";
 import { one } from "../shared/price.js";
 import { readVideo, pace } from "../engine/video.js";
 import { board, nearest, like } from "./board.js";
+import { tell, stop } from "./aloud.js";
 
 export default function (host, src, { back, save, taps }) {
   let gone = false;
@@ -25,7 +26,9 @@ export default function (host, src, { back, save, taps }) {
       ),
     ),
   );
-  const sorry = (key) =>
+  tell(() => stop(t("vReading")));
+  const sorry = (key) => {
+    tell(() => t(key));
     host.replaceChildren(
       h(
         "section",
@@ -43,6 +46,7 @@ export default function (host, src, { back, save, taps }) {
         ),
       ),
     );
+  };
   readVideo(
     src,
     (i, n) => {
@@ -180,6 +184,10 @@ export default function (host, src, { back, save, taps }) {
       ),
     );
     paint();
+    tell(() => {
+      const n = marks.filter((m) => m.g).length;
+      return n ? stop(t("vNew", { n, s })) + " " + t("sayKeep", { r: one(speed()) }) : t("vNone");
+    });
   }
   return () => {
     gone = true;

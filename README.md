@@ -6,7 +6,7 @@
 Nobody can see how many minutes a flower took.
 
 Sooi counts them. It marks every stitch it sees in one photo of a finished flower, takes the maker's own speed from one
-minute of video, and tells her the least to ask for at the legal wage, aloud, in Hindi or English.
+minute of video, and tells her the least to ask for at the legal wage. Every step can be read aloud, in Hindi or English.
 
 ### [Open Sooi](https://sooi.onrender.com) &nbsp;·&nbsp; [Three-minute tour](https://sooi.onrender.com/app/#/tour) &nbsp;·&nbsp; [One-page tech note](note/Sooi_Tech_Note.pdf)
 
@@ -65,6 +65,8 @@ All of this runs inside the phone's browser and keeps working with no internet.
 - **Live camera.** It counts while she aims. The lines stay on the stitches as her hand moves, because Sooi follows the
   cloth 20 times a second between two counts. It tells her to come closer, hold still or find more light. Nothing is
   recorded.
+- **Aloud.** Tap the speaker at the top, and from then on Sooi reads every step with the phone's own voice. The button
+  that goes on is always the black one, so nobody has to be able to read to use it.
 - **Speed.** Sooi takes up to 26 pictures from the minute, lays them over each other, and finds which stitches are new and
   when each one came.
 - **Price.** Plain arithmetic, shown on the screen. The wage is Punjab's lowest for unskilled work, ₹518.69 for a day of

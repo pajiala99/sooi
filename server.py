@@ -71,6 +71,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             ("Referrer-Policy", "no-referrer"),
         ):
             self.send_header(k, v)
+        # this mark tells the app to ask here for a voice
+        if KEY or "sooi-voice" in (self.headers.get("Cookie") or ""):
+            self.send_header(
+                "Set-Cookie", "sooi-voice=1; Path=/; SameSite=Strict" + ("" if KEY else "; Max-Age=0")
+            )
         super().end_headers()
 
     def send_head(self):

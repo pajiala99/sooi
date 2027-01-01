@@ -4,12 +4,14 @@ import { t, day } from "../shared/words.js";
 import { all, settings } from "../shared/store.js";
 import { rs, one } from "../shared/price.js";
 import { wage, low, dayPay, table, how } from "./common.js";
+import { tell } from "./aloud.js";
 
 export default async function (view) {
   const [flowers, speeds] = await Promise.all([all("flowers"), all("speeds")]);
   const now = speeds[0];
   const w = wage();
   const min = rs(Math.round(w.day));
+  tell(() => t("sayHome"));
   const jobs = [
     ...(now
       ? []

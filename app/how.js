@@ -2,6 +2,7 @@
 import { h, icon, btn } from "../shared/ui.js";
 import { t, getLang } from "../shared/words.js";
 import { SAMPLES, BACK } from "../samples/index.js";
+import { tell, lines } from "./aloud.js";
 const T = {
   sub: ["From one photo to the least to ask for.", "एक फ़ोटो से कम से कम दाम तक।"],
   steps: [
@@ -40,6 +41,14 @@ const T = {
       [
         "Show the marked photo to the trader. They can count the lines themselves.",
         "निशान वाली फ़ोटो व्यापारी को दिखाइए। वह लकीरें खुद गिन सकता है।",
+      ],
+    ],
+    [
+      "sound",
+      ["Read aloud", "बोलकर"],
+      [
+        "Tap the speaker at the top. From then on Sooi reads every step aloud, so nobody has to be able to read. Tap it while it speaks to make it quiet.",
+        "ऊपर स्पीकर पर टैप कीजिए। फिर सुई हर कदम बोलकर बताती है, इसलिए पढ़ना आना ज़रूरी नहीं। बोलते समय टैप करने से चुप हो जाती है।",
       ],
     ],
   ],
@@ -88,6 +97,7 @@ const T = {
 export default async function (view) {
   const w = (k) => k[getLang() === "hi" ? 1 : 0];
   view.classList.add("narrow", "about");
+  tell(() => lines(view.querySelectorAll("h1,h2,h3,p,li:not(.credit)")));
   view.append(
     h(
       "div",
@@ -130,7 +140,7 @@ export default async function (view) {
       T.l4.map((l) => h("li", {}, w(l))),
       h(
         "li",
-        {},
+        { class: "credit" },
         w(T.credit),
         [...new Set([...SAMPLES, BACK].map((s) => s.page))].flatMap((page, i) => {
           const own = [...SAMPLES, BACK].filter((s) => s.page === page);

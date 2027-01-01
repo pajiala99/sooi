@@ -14,6 +14,7 @@ const list = only
       "speed,group,test",
       "papers,back",
       "settings,pages,hindi",
+      "aloud",
       "live",
       "tour",
     ];

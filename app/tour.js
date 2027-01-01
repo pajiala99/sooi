@@ -5,6 +5,7 @@ import { h, icon, btn, $ } from "../shared/ui.js";
 import { t, getLang } from "../shared/words.js";
 import { SAMPLES, BACK } from "../samples/index.js";
 import { go } from "./main.js";
+import { guide, stop } from "./aloud.js";
 const KEY = "sooi-tour";
 const COUNT = /^measure\/(check|sample)/;
 // to: the screen it opens. on: the screens it speaks about. A word in {curly brackets} becomes the word on
@@ -105,6 +106,7 @@ const at = (i) => {
 };
 const leave = () => {
   sessionStorage.removeItem(KEY);
+  guide(null);
   $(".tour")?.remove();
 };
 
@@ -137,6 +139,7 @@ export function card() {
         end,
       ),
     );
+  guide(() => stop(w(s.a)) + " " + w(s.b));
   return h(
     "section",
     { class: "guide tour noprint", "aria-label": t("tour") },

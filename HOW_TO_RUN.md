@@ -26,15 +26,21 @@ If the page doesn't open, a Mac may be asking whether Python may accept connecti
 
 Open the same address with `/tests/phone.html` at the end, for example `http://192.168.1.5:8795/tests/phone.html`. In about half a minute it counts a flower, refuses a tight one, counts a drawn satin petal thread by thread, reads the drawn video and says yes or no, with the time one flower takes. Try the cheapest phone you can find, and write the time down.
 
-## A more natural Hindi voice (optional)
+## The voice
 
-**Read aloud** uses the phone's own voice, with no internet. For Sarvam's voice, get your own key from Sarvam and start the server like this:
+The speaker button at the top of every screen reads the step that is open. From then on each step is read by itself, until someone taps the speaker while it talks. The button that goes on is always the black one, and that is what the voice calls it.
+
+It uses the phone's own voice, with no internet. If a phone has no Hindi voice, the app says so. On most Android phones it is added in the settings under Text-to-speech.
+
+### A more natural Hindi voice (optional)
+
+For Sarvam's voice, get your own key from Sarvam and start the server like this:
 
 ```bash
 SARVAM_API_KEY=your-key python3 server.py
 ```
 
-Only the sentence to be read is sent, never a photo or a name. Don't write the key in any file.
+Only the text to be read is sent, never a photo. Don't write the key in any file.
 
 ## The online copy
 
@@ -72,6 +78,8 @@ The key for Sarvam's voice stays on your own machine, so the online copy always 
 8. **Group**, then **Show a sample group**: what each order really pays for a day, against the lowest legal wage.
 
 On the online copy, turn the Wi-Fi off before step 1. It still works.
+
+To show that nobody has to read, keep one speed first. Then put the phone on Hindi, tap the speaker at the top, open a sample photo, and go on by pressing only the black button.
 
 With a real piece of embroidery in hand, start with the live camera on a phone, on the online copy: **Measure a flower**, then **Live camera**. Hold the phone about a hand's width above one flower. The lines and the number appear while you aim, and they stay on the cloth when the hand moves a little. Cover the flower or tilt the phone away, and it says what is wrong. **Take a photo** goes on to step 2. If a speed was saved before, the price stands next to the number.
 

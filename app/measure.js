@@ -24,6 +24,7 @@ import { board, nearest, like } from "./board.js";
 import { SAMPLES, BACK, CREDITS } from "../samples/index.js";
 import { go } from "./main.js";
 import { wage, time } from "./common.js";
+import { tell, talk, read, quiet, stop, on as aloud } from "./aloud.js";
 import { speedPicker } from "./speed.js";
 
 let f = null;
@@ -148,9 +149,13 @@ const stepper = (now) =>
 export async function agreed() {
   if (settings().consent) return true;
   const teach = h("input", { type: "checkbox" });
+  // someone who can't read it must be able to hear what she agrees to
+  const words = () => [stop(t("consentTitle")), t("consent1"), t("consent2"), t("sayAgree")].join(" ");
+  if (aloud()) read(words());
   const yes = await dialog({
     title: t("consentTitle"),
     body: [
+      talk(words),
       h("p", {}, t("consent1")),
       h("p", {}, t("consent2")),
       h("label", { class: "check" }, teach, h("span", {}, t("consent3"))),
@@ -159,6 +164,7 @@ export async function agreed() {
     no: t("notNow"),
     value: () => ({ teach: teach.checked }),
   });
+  quiet();
   if (!yes) return false;
   settings({ consent: true, teach: yes.teach });
   return true;
@@ -207,6 +213,7 @@ function photoStep(view) {
   const back = f?.side === "back";
   if (!back) f = fresh();
   warm().catch(() => {});
+  tell(() => t(back ? "sayBack" : "sayPhoto"));
   const wait = h("p", { class: "note", hidden: true, role: "status" });
   const take = async (file) => {
     wait.hidden = false;
@@ -218,6 +225,7 @@ function photoStep(view) {
       console.warn(e);
       wait.className = "note bad";
       wait.textContent = t(whyShut(file));
+      tell(() => wait.textContent);
     }
   };
   const [shoot, pick, ...rest] = photoButtons(take);
@@ -314,6 +322,8 @@ function checkStep(view) {
   let mode = f.by === "hand" ? "add" : "pick";
   let busy = false;
   let gone = false;
+  // a quick count needs no word about the waiting
+  let slow = false;
   const b = board({
     photo: f.photo,
     mode,
@@ -334,6 +344,32 @@ function checkStep(view) {
     return q && { x: q.x - r, y: q.y - r, w: q.w + 2 * r, h: q.h + 2 * r };
   };
   const refused = () => f.by !== "hand" && f.got && !["ok", "check"].includes(f.got.flag);
+  const no = () =>
+    ({
+      tight: ["tightTitle", f.side === "back" ? "backTight" : "tightText"],
+      blur: ["blurTitle", "blurText"],
+      far: ["farTitle", "farText"],
+    })[f.got.flag] || ["noneTitle", "noneText"];
+  const sure = () =>
+    f.got.flag === "ok"
+      ? t("sureOk")
+      : t(f.got.hazy ? "sureSoft" : f.got.rows ? "sureRows" : "sureCheck", {
+          n: Math.round(f.got.second / f.per),
+        });
+  const where = () => t(f.parts > 1 ? "inParts" : f.region ? "inFlower" : "inPhoto", { n: f.parts });
+  const words = () => {
+    if (f.by === "hand") return t("handHint") + " " + t("sayHand");
+    if (busy || !f.got) return slow ? stop(t("counting")) : "";
+    if (refused()) {
+      const [a, z] = no();
+      const tight = f.got.flag === "tight" && f.side !== "back";
+      return (tight ? t("sayTight") : stop(t(a)) + " " + t(z)) + " " + t("sayGo");
+    }
+    const n = t("sayN", { n: f.marks.length, where: where() });
+    if (f.apart && !f.region) return n + " " + t("drawRound");
+    return [n, f.got.flag === "ok" ? "" : sure(), t("sayLines")].filter(Boolean).join(" ");
+  };
+  tell(words);
   // no count: the whole photo again, so she can see what else to choose
   const now = (more) =>
     refused()
@@ -351,11 +387,11 @@ function checkStep(view) {
     if (gone) return;
     const hand = f.by === "hand";
     const n = f.marks.length;
-    const no = refused();
+    const shut = refused();
     const ready = !busy && (f.got || hand);
-    b.pill(ready && !no ? n : null, ready && !no ? t(hand ? "handN" : "stitchesWord") : "");
+    b.pill(ready && !shut ? n : null, ready && !shut ? t(hand ? "handN" : "stitchesWord") : "");
     tools.replaceChildren(
-      ...(ready && !no
+      ...(ready && !shut
         ? [
             h(
               "div",
@@ -390,14 +426,10 @@ function checkStep(view) {
       side.append(h("h1", { class: "mid" }, t("checkTitle")), h("p", { class: "muted" }, t("counting")));
       return;
     }
-    if (no) {
+    if (shut) {
       const k = f.got.flag;
       const back = f.side === "back";
-      const [a, z] = {
-        tight: ["tightTitle", back ? "backTight" : "tightText"],
-        blur: ["blurTitle", "blurText"],
-        far: ["farTitle", "farText"],
-      }[k] || ["noneTitle", "noneText"];
+      const [a, z] = no();
       side.append(
         h(
           "section",
@@ -463,23 +495,13 @@ function checkStep(view) {
         { class: "bigfig", style: "margin-top:16px" },
         String(n),
         " ",
-        h(
-          "small",
-          {},
-          t("stitchesWord") +
-            " " +
-            t(f.parts > 1 ? "inParts" : f.region ? "inFlower" : "inPhoto", { n: f.parts }),
-        ),
+        h("small", {}, t("stitchesWord") + " " + where()),
       ),
       !hand &&
         h(
           "p",
           { class: "note" + (f.got.flag === "ok" ? " ok" : "") },
-          f.got.flag === "ok"
-            ? t("sureOk")
-            : t(f.got.hazy ? "sureSoft" : f.got.rows ? "sureRows" : "sureCheck", {
-                n: Math.round(f.got.second / f.per),
-              }),
+          sure(),
           fixes() ? " " + t("fixed", { n: fixes() }) : "",
         ),
       !hand &&
@@ -549,6 +571,7 @@ function checkStep(view) {
     mode = "add";
     b.set({ marks: f.marks, mode, region: f.region, focus: box() });
     paint();
+    tell(words);
   }
   function onTap(x, y, px) {
     if (busy) return;
@@ -674,6 +697,7 @@ function checkStep(view) {
     if (gone) return;
     b.set(now(more));
     paint();
+    tell(words);
     if (!refused() && !more) await b.reveal((k) => b.pill(k, t("stitchesWord")));
   }
   async function first() {
@@ -693,7 +717,10 @@ function checkStep(view) {
       () => {},
     );
     setTimeout(() => {
-      if (busy && !there && !gone) b.busy(t("starting"));
+      if (!busy || gone) return;
+      if (!there) b.busy(t("starting"));
+      slow = true;
+      tell(words);
     }, 1200);
     try {
       f.whole = await count(f.photo, { maps: true });
@@ -715,6 +742,7 @@ function checkStep(view) {
     b.busy(null);
     b.set({ marks: refused() ? [] : f.marks });
     paint();
+    tell(words);
   }
   // the tour's "Draw it for me"
   const lead = async ({ detail }) => {
@@ -815,6 +843,8 @@ async function priceStep(view) {
   const whole = h("div", { "aria-live": "polite" });
   const nth = (await all("flowers")).length + 1;
   f.name ||= t("nameDefault", { n: nth });
+  const ask = () => t("say", { c: n, m: Math.max(1, Math.round(p.minutes)), ask: p.ask });
+  tell(() => ask() + " " + t("sayShow"));
   const offered = () => {
     const v = digits(offer.value);
     f.offer = v;
@@ -871,7 +901,7 @@ async function priceStep(view) {
           { class: "ask" },
           h("h1", { class: "k" }, t("askLeast")),
           h("div", { class: "v" }, rs(p.ask), " ", h("small", {}, t("aFlower"))),
-          listen(() => t("say", { c: n, m: Math.max(1, Math.round(p.minutes)), ask: p.ask })),
+          listen(ask),
         ),
         sample && h("p", { class: "note", style: "margin-bottom:20px" }, sampleTag(), " ", t("sampleNote")),
         h(

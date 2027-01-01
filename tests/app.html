@@ -160,6 +160,12 @@
       20000,
     );
   const spoken = [];
+  // everything said since spoken was last emptied. It comes sentence by sentence
+  const heard = () =>
+    spoken
+      .map((q) => q[1])
+      .filter(Boolean)
+      .join(" ");
   const files = [];
   const shut = { printed: 0, chosen: 0 };
   async function load(size = [390, 844], extra = "") {
@@ -694,7 +700,7 @@
       spoken.length = 0;
       await click(T("hear"));
       await until(() => spoken.length, "the voice");
-      is(spoken[0][1], T("say", { c: n, m: Math.round(p.minutes), ask: p.ask }), "read aloud");
+      is(heard(), T("say", { c: n, m: Math.round(p.minutes), ask: p.ask }), "read aloud");
       await type(T("nameLabel"), "Test flower");
       await click(T("keep"));
       await until(() => has("Test flower") && has(T("recount")), "the saved flower");
@@ -1579,6 +1585,23 @@
       await until(() => has(T("photoTitle")), "the photo step");
       say(off(), "going back turns the camera off");
 
+      // the hints aloud: what to change, and once that it is good
+      (await store()).settings({ aloud: true });
+      see = { ...first, dark: 0.9 };
+      spoken.length = 0;
+      await open();
+      await until(() => heard().includes(T("aimDark")), "the hint about the light, heard: " + heard());
+      say(true, "with the speaker on, the hints are read aloud", heard());
+      see = { ...first };
+      const good = T("sayGood", { n: "#" }).split("#");
+      const times = () => heard().split(good[1]).length - 1;
+      await until(() => heard().includes(good[0]) && times(), "that it is good, heard: " + heard());
+      await sleep(1500);
+      is(times(), 1, "and once that it is good, with the number", heard().slice(-70));
+      (await store()).settings({ aloud: false });
+      await click(T("back"));
+      await until(() => has(T("photoTitle")), "the photo step");
+
       // what can go wrong
       for (const [name, k] of [
         ["NotAllowedError", "liveBlocked"],
@@ -1603,6 +1626,23 @@
       await click(T("liveTap"));
       await hint("aimGood");
       say(true, "trying again works, also where the picture needs a tap");
+      // the first visit has to wait for the counter itself, and it may not come at all
+      const P = w().Worker.prototype;
+      const post = P.postMessage;
+      await click(T("back"));
+      P.postMessage = function () {
+        this.onerror({ message: "no counter" });
+      };
+      await open();
+      await until(() => has(T("failed")) && button(T("tryAgain")), T("failed"));
+      P.postMessage = function (...a) {
+        setTimeout(() => post.apply(this, a), 2000);
+      };
+      await click(T("tryAgain"));
+      await hint("starting");
+      P.postMessage = post;
+      await hint("aimGood");
+      say(true, "it says so while the counter is on its way, and when it can't start");
       const stick = [];
       for (const L of ["en", "hi"]) {
         lang = L;
@@ -1630,6 +1670,119 @@
       say(!button(T("liveBtn")), "a browser that gives no camera shows no button for it");
       clearInterval(timer);
     },
+    // by ear alone: she hears each step and presses the black button, and nothing else has to be read
+    async aloud() {
+      const talk = () => [...d().querySelectorAll(".talk")].filter((b) => b.offsetParent).at(-1);
+      const black = () =>
+        [...d().querySelectorAll(".btn.primary")].filter((b) => b.offsetParent && !b.disabled).at(-1);
+      const hear = async (text, what, ms = 20000) => {
+        await until(() => heard().includes(text), `"${text}", heard "${heard()}"`, ms);
+        say(true, what, heard().slice(0, 90));
+      };
+      const press = async () => {
+        spoken.length = 0;
+        black().click();
+        await sleep(60);
+      };
+      for (const L of ["en", "hi"]) {
+        lang = L;
+        await clear();
+        const m = await store();
+        m.settings({ consent: false });
+        spoken.length = 0;
+        await sleep(200);
+        is(heard(), "", "Sooi says nothing until she asks for it");
+        talk().click();
+        await hear(T("sayHome"), "a tap on the speaker reads the first screen");
+        say(talk().getAttribute("aria-pressed") === "true", "and the speaker stays on");
+        await press();
+        await hear(T("sayPhoto"), "the photo step is read by itself");
+        await press();
+        await hear(T("consent1"), "what she agrees to is read before the first photo");
+        say(heard().includes(T("sayAgree")), "and how to agree");
+        const chosen = shut.chosen;
+        await press();
+        await until(() => shut.chosen > chosen, "the camera or the file window");
+        await give("../samples/flower-1.jpg", 0);
+        await counted();
+        await hear(T("sayLines"), "the count is read when it is there");
+        say(
+          heard().includes(T("sayN", { n: pill(), where: T("inFlower") })),
+          "with the number of stitches",
+          pill(),
+        );
+        const n = pill();
+        await m.put("speeds", { id: "a", perMin: 5, how: "taps", at: new Date().toISOString() });
+        await press();
+        await hear(T("sayUse"), "the speed step");
+        await press();
+        await hear(String(price(n, 5).ask), "the price");
+        say(heard().includes(T("sayShow")), "and how to show it");
+        await press();
+        await hear(T("sayProof"), "the picture for the trader");
+        talk().click();
+        await until(() => !talk().classList.contains("now"), "quiet");
+        spoken.length = 0;
+        // it was not speaking any more, so this tap reads the screen again
+        talk().click();
+        await hear(T("sayProof"), "a tap reads it once more");
+      }
+      // a voice that takes its time: a tap while it speaks makes Sooi quiet, here and on the next screens
+      w().speechSynthesis.speak = (u) => {
+        spoken.push([u.lang, u.text]);
+        u.onstart?.();
+      };
+      await go("");
+      await until(() => talk().classList.contains("now"), "the voice");
+      talk().click();
+      say(talk().getAttribute("aria-pressed") === "false", "a tap while it speaks makes it quiet");
+      spoken.length = 0;
+      await go("measure");
+      await sleep(200);
+      is(heard(), "", "and the next screen is quiet too");
+      // the tour: its card speaks, not the screen under it
+      lang = "en";
+      (await store()).settings({ lang, aloud: true });
+      await load();
+      await go("tour/5");
+      await counted();
+      await hear(T("tour") && d().querySelector(".tour h2").textContent, "in the tour the card is read");
+      say(!heard().includes(T("sayTight")), "and not the screen under it");
+      await click(T("tourEnd"));
+      say(
+        spoken.some((q) => q[1] === ""),
+        "her first tap after coming back lets an iPhone speak again",
+      );
+      spoken.length = 0;
+      await go("measure/sample/3");
+      await counted();
+      await hear(T("sayTight") + " " + T("sayGo"), "without the tour, a refusal is read too");
+      // only a server that has a voice of its own is asked for it
+      const asked = [];
+      const fetch0 = w().fetch;
+      w().fetch = (u, o) => {
+        if (!String(u).includes("api/say")) return fetch0(u, o);
+        asked.push(JSON.parse(o.body).text);
+        return Promise.resolve(new Response("", { status: 502 }));
+      };
+      spoken.length = 0;
+      await go("");
+      await hear(T("sayHome"), "the phone's own voice speaks at once");
+      is(asked.length, 0, "and no server is asked for one");
+      document.cookie = "sooi-voice=1; path=/";
+      spoken.length = 0;
+      await go("speed");
+      await hear(T("saySpeed"), "a server that does not answer is no harm");
+      is(asked.join(), heard(), "a server with a voice is asked first");
+      document.cookie = "sooi-voice=; path=/; max-age=0";
+      // no voice for her language
+      w().speechSynthesis.speak = (u) => setTimeout(() => u.onerror?.({ error: "language-unavailable" }), 20);
+      const b = talk();
+      if (b.classList.contains("now")) b.click();
+      b.click();
+      await until(() => d().querySelector(".toast.on")?.textContent === T("noVoice"), "no voice");
+      say(true, "a phone without a voice says what to do");
+    },
     async hindi() {
       lang = "hi";
       await clear();
@@ -1641,7 +1794,7 @@
       await click(T("hear"));
       await until(() => spoken.length, "the voice");
       is(spoken[0][0].slice(0, 2), "hi", "Hindi is read by a Hindi voice");
-      say(spoken[0][1].includes(String(price(n, 5).ask)), "and says the price", spoken[0][1]);
+      say(heard().includes(String(price(n, 5).ask)), "and says the price", heard());
       await click(T("keepProof"));
       await until(() => d().querySelector("img.proofpic")?.naturalWidth, "the picture");
       say(true, "proof picture in Hindi");

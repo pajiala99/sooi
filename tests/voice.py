@@ -100,6 +100,20 @@ try:
         ask(8811, {"text": "Hello", "lang": "en"}, mine)[0] == 502,
     )
     check("without a key the route is off", ask(8812, hi, "http://127.0.0.1:8812")[0] == 501)
+
+    def mark(port, cookie=""):
+        q = urllib.request.Request(f"http://127.0.0.1:{port}/index.html", headers={"Cookie": cookie})
+        with urllib.request.urlopen(q, timeout=10) as r:
+            return r.headers.get("Set-Cookie") or ""
+
+    check(
+        "with a key the app is told to ask here",
+        mark(8811).startswith("sooi-voice=1") and "Max-Age" not in mark(8811),
+    )
+    check(
+        "without one it is not, and an old mark is taken away",
+        mark(8812) == "" and "Max-Age=0" in mark(8812, "sooi-voice=1"),
+    )
 finally:
     on.terminate()
     off.terminate()

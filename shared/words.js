@@ -359,6 +359,61 @@ export const W = {
     "The stitches are too tight to count. Turn the cloth over and take a photo of the back.",
     "टाँके बहुत पास-पास हैं। कपड़ा पलटिए और पीछे की फ़ोटो लीजिए।",
   ],
+  // what Sooi says when it reads the steps aloud. The button that goes on is always the black one
+  aloud: ["Read every step aloud", "हर कदम बोलकर बताइए"],
+  sayHome: [
+    "Sooi counts the stitches in one flower and tells you the least to ask for it. To start, press the black button with the camera.",
+    "सुई एक फूल के टाँके गिनती है और बताती है कि उसके लिए कम से कम कितना माँगना है। शुरू करने के लिए कैमरे वाला काला बटन दबाइए।",
+  ],
+  sayAgree: [
+    "If you tick the small box, the counts you correct are kept to teach Sooi. To agree and go on, press the black button.",
+    "छोटे खाने पर निशान लगाएँ, तो आपकी सुधारी हुई गिनती सुई को सिखाने के लिए रखी जाएगी। मंज़ूर हो तो काला बटन दबाइए।",
+  ],
+  sayPhoto: [
+    "Photograph one finished flower. Lay the cloth flat, in daylight, with no shadow on it. Come so close that one flower fills the photo. For the photo, press the black button.",
+    "एक पूरे बने फूल की फ़ोटो लीजिए। कपड़ा सीधा बिछाइए, दिन की रोशनी में, छाया के बिना। इतने पास आइए कि एक फूल से पूरी फ़ोटो भर जाए। फ़ोटो के लिए काला बटन दबाइए।",
+  ],
+  sayBack: [
+    "Turn the cloth over and photograph the back. There each stitch shows as its own small mark. For the photo, press the black button.",
+    "कपड़ा पलटिए और पीछे की फ़ोटो लीजिए। वहाँ हर टाँका एक अलग छोटे निशान जैसा दिखता है। फ़ोटो के लिए काला बटन दबाइए।",
+  ],
+  sayLive: [
+    "Hold the phone over one flower. Sooi tells you when it is good.",
+    "फ़ोन को एक फूल के ऊपर रखिए। ठीक होने पर सुई बता देगी।",
+  ],
+  sayGood: [
+    "Good. About {n} stitches. Now press the black button.",
+    "बढ़िया। करीब {n} टाँके। अब काला बटन दबाइए।",
+  ],
+  sayN: ["{n} stitches {where}.", "{where} {n} टाँके हैं।"],
+  sayLines: [
+    "Each white line is one stitch. If the lines look right, press the black button.",
+    "हर सफ़ेद लकीर एक टाँका है। लकीरें सही लगें तो काला बटन दबाइए।",
+  ],
+  sayHand: ["When all of them are tapped, press the black button.", "सब पर टैप हो जाए तो काला बटन दबाइए।"],
+  sayGo: ["For that, press the black button.", "इसके लिए काला बटन दबाइए।"],
+  saySpeed: [
+    "Rest the phone on something just above the cloth, and film for one minute while you sew. For the video, press the black button. Or let someone tap once for each stitch you finish.",
+    "फ़ोन को कपड़े के ठीक ऊपर किसी चीज़ पर टिकाइए, और सिलते समय एक मिनट का वीडियो बनाइए। वीडियो के लिए काला बटन दबाइए। या कोई पास बैठकर हर पूरे टाँके पर एक टैप करे।",
+  ],
+  sayYours: ["Your speed is {r} stitches a minute.", "आपकी रफ़्तार एक मिनट में {r} टाँके है।"],
+  sayAgain: ["To measure it again, do this.", "फिर नापनी हो तो ऐसे कीजिए।"],
+  sayUse: ["To use it, press the black button.", "यही रफ़्तार लेने के लिए काला बटन दबाइए।"],
+  sayKeep: [
+    "That is {r} a minute. To keep this speed, press the black button.",
+    "यानी एक मिनट में {r} टाँके। यह रफ़्तार रखने के लिए काला बटन दबाइए।",
+  ],
+  sayTap: [
+    "Tap the big box once for each stitch, until the minute is over.",
+    "बड़े डिब्बे पर हर टाँके के लिए एक टैप कीजिए, जब तक मिनट पूरा न हो।",
+  ],
+  sayShow: ["To show this to the trader, press the black button.", "व्यापारी को दिखाने के लिए काला बटन दबाइए।"],
+  sayProof: [
+    "Show this picture to the trader. Each white line is one stitch, so the trader can count them too.",
+    "यह तस्वीर व्यापारी को दिखाइए। हर सफ़ेद लकीर एक टाँका है, इसलिए वह खुद भी गिन सकता है।",
+  ],
+  saySend: ["To send it, press the black button.", "भेजने के लिए काला बटन दबाइए।"],
+  saySave: ["To save it, press the black button.", "सहेजने के लिए काला बटन दबाइए।"],
   noVoice: [
     "This phone has no Hindi voice. Add one in the phone's text-to-speech settings.",
     "इस फ़ोन में हिंदी आवाज़ नहीं है। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में जोड़िए।",

@@ -9,6 +9,7 @@ import { openPhoto } from "./photo.js";
 import { go, render } from "./main.js";
 import { listen, sumOf, offerNote, digits } from "./measure.js";
 import { wage, dayPay, low, table, time, how, state, credit } from "./common.js";
+import { tell } from "./aloud.js";
 let pick = "all";
 let find = "";
 
@@ -207,6 +208,8 @@ async function one1(view, id) {
     if (v) change({ offer: v, agreed: v, status: "agreed" });
   };
   const fact = (a, v) => h("div", {}, h("small", {}, a), h("b", {}, v));
+  const words = () => t("say", { c: f.count, m: Math.max(1, Math.round(f.minutes)), ask: f.ask });
+  tell(() => words() + " " + t("sayShow"));
   view.append(
     h("nav", { class: "bc" }, h("a", { href: "#/work" }, t("work")), " / ", f.name),
     h(
@@ -291,11 +294,7 @@ async function one1(view, id) {
             "div",
             { class: "card-b" },
             sumOf(f.count, f.speed.perMin, w, r),
-            h(
-              "div",
-              { class: "row", style: "margin-top:14px" },
-              listen(() => t("say", { c: f.count, m: Math.max(1, Math.round(f.minutes)), ask: f.ask })),
-            ),
+            h("div", { class: "row", style: "margin-top:14px" }, listen(words)),
           ),
         ),
         h(

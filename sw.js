@@ -1,7 +1,7 @@
 // Keeps a full copy of the app on the phone, so counting, prices and papers all work with no internet.
 // The list and the name below are written by tools/offline.py. Run it after changing any file: a new name
 // makes every phone fetch the new copy.
-const NAME = "sooi-476a67bf201e";
+const NAME = "sooi-452444582a7a";
 const FILES = [
   "vendor/ort-wasm-simd-threaded.wasm",
   "engine/model/counter.onnx",
@@ -11,6 +11,7 @@ const FILES = [
   "shared/ui.js",
   "shared/words.js",
   "shared/store.js",
+  "app/aloud.js",
   "shared/say.js",
   "app/tour.js",
   "samples/index.js",
@@ -60,7 +61,7 @@ const FILES = [
   "tag/tag.js",
   "vendor/qrcode.js",
 ];
-const FIRST = 26;
+const FIRST = 27;
 /* end of list */
 const here = new URL("./", self.location.href).href;
 // Threads need these two headers. A plain web host doesn't send them, so this copy adds them.

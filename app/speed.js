@@ -7,6 +7,7 @@ import { one } from "../shared/price.js";
 import { how } from "./common.js";
 import { render } from "./main.js";
 import { agreed, digits } from "./measure.js";
+import { tell, stop as full } from "./aloud.js";
 const OLD = 30 * 864e5;
 
 // a minute of sewing, drawn by model/sewing.py
@@ -25,7 +26,8 @@ export async function speedPicker(host, { ok, sample = false, start = false }) {
     ok(v);
   };
   // Shows what was measured, and lets her keep it or do it again.
-  const result = (s, note, again) =>
+  const result = (s, note, again) => {
+    tell(() => full(note) + " " + t("sayKeep", { r: one(s.perMin) }));
     swap(
       h(
         "section",
@@ -44,6 +46,7 @@ export async function speedPicker(host, { ok, sample = false, start = false }) {
         ),
       ),
     );
+  };
 
   function main() {
     const pick = (cam) =>
@@ -76,6 +79,16 @@ export async function speedPicker(host, { ok, sample = false, start = false }) {
       save({ perMin: v, how: "typed" });
     };
     const stale = last && Date.now() - Date.parse(last.at) > OLD;
+    tell(() =>
+      [
+        last ? t("sayYours", { r: one(last.perMin) }) : t("speedTitle"),
+        last && stale && t("oldSpeed"),
+        last && ok.page && t("sayAgain"),
+        t(last && !ok.page && !stale ? "sayUse" : "saySpeed"),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
     swap(
       ...[
         last &&
@@ -197,6 +210,7 @@ export async function speedPicker(host, { ok, sample = false, start = false }) {
       );
     };
     const stop = btn(t("stopEarly"), () => over((performance.now() - t0) / 1000));
+    tell(() => t("sayTap"));
     const tick = setInterval(() => {
       const s = (performance.now() - t0) / 1000;
       if (s >= T) return over(T);
