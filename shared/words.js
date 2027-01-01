@@ -51,7 +51,10 @@ export const W = {
 
   // home
   homeTitle: ["Your work", "आपका काम"],
-  homeSub: ["Count one flower. Know the least to ask for it.", "एक फूल गिनिए। जानिए कम से कम कितना माँगना है।"],
+  homeSub: [
+    "Count one flower. Know the least to ask for it.",
+    "एक फूल के टाँके गिनिए। जानिए कि कम से कम कितना माँगना है।",
+  ],
   measureFlower: ["Measure a flower", "एक फूल नापिए"],
   newHere: ["New here?", "पहली बार?"],
   newText: [
@@ -103,7 +106,7 @@ export const W = {
     "Turn the cloth over. On the back each stitch shows as its own small mark.",
     "कपड़ा पलटिए। पीछे हर टाँका एक अलग छोटे निशान जैसा दिखता है।",
   ],
-  tipFlat: ["Lay the cloth flat", "कपड़ा सीधा बिछाइए"],
+  tipFlat: ["Lay the cloth flat", "कपड़ा फैलाकर बिछाइए"],
   tipLight: ["Use daylight, with no shadow on it", "दिन की रोशनी में, छाया के बिना"],
   tipFill: ["Come close, so one flower fills the photo", "पास आइए, एक फूल से पूरी फ़ोटो भरिए"],
   takePhoto: ["Take a photo", "फ़ोटो लीजिए"],
@@ -192,7 +195,7 @@ export const W = {
   hintAdd: ["Tap where a stitch has no line.", "जिस टाँके पर लकीर नहीं, वहाँ टैप कीजिए।"],
   hintCut: ["Tap a line that is wrong.", "जो लकीर ग़लत है उस पर टैप कीजिए।"],
   wholePhoto: ["Count the whole photo", "पूरी फ़ोटो गिनिए"],
-  undo: ["Undo", "वापस"],
+  undo: ["Undo", "वापस लीजिए"],
   zoomIn: ["Zoom in", "बड़ा कीजिए"],
   zoomOut: ["Zoom out", "छोटा कीजिए"],
   drawRound: [
@@ -203,7 +206,7 @@ export const W = {
     "To choose another part, draw around it with your finger.",
     "दूसरा हिस्सा चुनना हो तो उसे उँगली से घेर दीजिए।",
   ],
-  sureOk: ["Two separate counts agree.", "दो अलग गिनतियाँ मिलती हैं।"],
+  sureOk: ["Two separate counts agree.", "दो अलग गिनतियाँ आपस में मिलती हैं।"],
   sureCheck: [
     "Please check. A second count gives about {n}.",
     "एक बार देख लीजिए। दूसरी गिनती लगभग {n} बताती है।",
@@ -262,35 +265,35 @@ export const W = {
   retake: ["Take it again", "फिर लीजिए"],
 
   // measuring: speed
-  speedTitle: ["How fast do you sew?", "आप कितनी तेज़ सिलती हैं?"],
+  speedTitle: ["How fast do you sew?", "आप कितनी तेज़ी से कढ़ाई करती हैं?"],
   speedSub: ["Your own speed makes the price yours.", "दाम आपकी अपनी रफ़्तार से बनता है।"],
   useSpeed: ["Use this speed", "यही रफ़्तार लीजिए"],
   video1: ["One minute of video", "एक मिनट का वीडियो"],
   video2: [
     "Rest the phone on something just above the cloth and film while you sew. Sooi counts the new stitches.",
-    "फ़ोन को कपड़े के ठीक ऊपर किसी चीज़ पर टिकाइए और सिलते समय वीडियो बनाइए। नए टाँके सुई गिनेगी।",
+    "फ़ोन को कपड़े के ठीक ऊपर किसी चीज़ पर टिकाइए और कढ़ाई करते समय वीडियो बनाइए। नए टाँके सुई गिनेगी।",
   ],
   takeVideo: ["Record a video", "वीडियो बनाइए"],
   pickVideo: ["Choose a video", "वीडियो चुनिए"],
   sampleVideo: ["Try a drawn sample", "बना हुआ नमूना देखिए"],
-  tap1: ["Tap along", "साथ-साथ टैप"],
+  tap1: ["Tap along", "साथ-साथ टैप कीजिए"],
   tap2: [
     "Someone taps once for each stitch you finish, for one minute.",
     "कोई पास बैठकर हर पूरे टाँके पर एक टैप करे, एक मिनट तक।",
   ],
-  startTap: ["Start one minute", "एक मिनट शुरू"],
+  startTap: ["Start one minute", "एक मिनट शुरू कीजिए"],
   type1: ["I know my speed", "मुझे रफ़्तार पता है"],
   type2: ["Stitches in one minute", "एक मिनट में टाँके"],
-  tapNow: ["Tap for each stitch", "हर टाँके पर टैप"],
+  tapNow: ["Tap for each stitch", "हर टाँके पर टैप कीजिए"],
   left: ["{n} seconds left", "{n} सेकंड बाकी"],
   stopEarly: ["Stop here", "यहीं रोकिए"],
-  tooShort: ["Sew for at least 20 seconds.", "कम से कम 20 सेकंड सिलिए।"],
+  tooShort: ["Sew for at least 20 seconds.", "कम से कम 20 सेकंड कढ़ाई कीजिए।"],
   vReading: ["Reading the video", "वीडियो देखा जा रहा है"],
   vFrame: ["Looking at picture {i} of {n}", "तस्वीर {i}, कुल {n}"],
   vNew: ["{n} new stitches in {s} seconds", "{s} सेकंड में {n} नए टाँके"],
   vSub: [
     "Gold lines are the stitches sewn during the video. If a line has the wrong colour, tap it.",
-    "सुनहरी लकीरें वे टाँके हैं जो वीडियो में सिले गए। किसी लकीर का रंग ग़लत हो तो उस पर टैप कीजिए।",
+    "सुनहरी लकीरें वे टाँके हैं जो वीडियो में लगाए गए। किसी लकीर का रंग ग़लत हो तो उस पर टैप कीजिए।",
   ],
   vFail: [
     "The cloth moved too much to compare the start with the end. Rest the phone on something and film again, or tap along.",
@@ -311,7 +314,7 @@ export const W = {
   keepSpeed: ["Keep this speed", "यह रफ़्तार रखिए"],
 
   // measuring: price
-  askLeast: ["Ask for at least", "कम से कम माँगिए"],
+  askLeast: ["Ask for at least", "कम से कम इतना माँगिए"],
   aFlower: ["a flower", "एक फूल के"],
   hear: ["Read aloud", "सुनिए"],
   stopHear: ["Stop", "रोकिए"],
@@ -322,7 +325,7 @@ export const W = {
     "20% more, so slower work still earns the legal wage",
     "20% ज़्यादा, ताकि धीमे काम पर भी न्यूनतम मज़दूरी मिले",
   ],
-  sum4: ["Rounded up", "ऊपर का पूरा रुपया"],
+  sum4: ["Rounded up", "अगले पूरे रुपये तक"],
   wageNote: [
     "Punjab, unskilled work, from 1 May 2026. The 20% is from the Ethical Trading Initiative's guide.",
     "पंजाब, अकुशल काम, 1 मई 2026 से। 20% एथिकल ट्रेडिंग इनिशिएटिव की गाइड से।",
@@ -371,7 +374,7 @@ export const W = {
   ],
   sayPhoto: [
     "Photograph one finished flower. Lay the cloth flat, in daylight, with no shadow on it. Come so close that one flower fills the photo. For the photo, press the black button.",
-    "एक पूरे बने फूल की फ़ोटो लीजिए। कपड़ा सीधा बिछाइए, दिन की रोशनी में, छाया के बिना। इतने पास आइए कि एक फूल से पूरी फ़ोटो भर जाए। फ़ोटो के लिए काला बटन दबाइए।",
+    "एक पूरे बने फूल की फ़ोटो लीजिए। कपड़ा फैलाकर बिछाइए, दिन की रोशनी में, छाया के बिना। इतने पास आइए कि एक फूल से पूरी फ़ोटो भर जाए। फ़ोटो के लिए काला बटन दबाइए।",
   ],
   sayBack: [
     "Turn the cloth over and photograph the back. There each stitch shows as its own small mark. For the photo, press the black button.",
@@ -394,7 +397,7 @@ export const W = {
   sayGo: ["For that, press the black button.", "इसके लिए काला बटन दबाइए।"],
   saySpeed: [
     "Rest the phone on something just above the cloth, and film for one minute while you sew. For the video, press the black button. Or let someone tap once for each stitch you finish.",
-    "फ़ोन को कपड़े के ठीक ऊपर किसी चीज़ पर टिकाइए, और सिलते समय एक मिनट का वीडियो बनाइए। वीडियो के लिए काला बटन दबाइए। या कोई पास बैठकर हर पूरे टाँके पर एक टैप करे।",
+    "फ़ोन को कपड़े के ठीक ऊपर किसी चीज़ पर टिकाइए, और कढ़ाई करते समय एक मिनट का वीडियो बनाइए। वीडियो के लिए काला बटन दबाइए। या कोई पास बैठकर हर पूरे टाँके पर एक टैप करे।",
   ],
   sayYours: ["Your speed is {r} stitches a minute.", "आपकी रफ़्तार एक मिनट में {r} टाँके है।"],
   sayAgain: ["To measure it again, do this.", "फिर नापनी हो तो ऐसे कीजिए।"],
@@ -419,7 +422,7 @@ export const W = {
     "इस फ़ोन में हिंदी आवाज़ नहीं है। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में जोड़िए।",
   ],
 
-  sampleNotKept: ["That was a sample, so it was not saved.", "वह सिर्फ़ नमूना था, इसलिए सेव नहीं हुआ।"],
+  sampleNotKept: ["That was a sample, so it was not saved.", "वह सिर्फ़ नमूना था, इसलिए सहेजा नहीं गया।"],
   vEach: ["{n} new stitches, one about every {g} seconds.", "{n} नए टाँके, लगभग हर {g} सेकंड में एक।"],
   vPill: ["new stitches", "नए टाँके"],
   vFlip: ["New or old", "नया या पुराना"],
@@ -466,7 +469,7 @@ export const W = {
   colOffer: ["Offered", "मिल रहे"],
   colPay: ["Pays a day", "एक दिन के"],
   noneMatch: ["Nothing matches", "कुछ नहीं मिला"],
-  noneMatch2: ["Try another name or filter.", "दूसरा नाम या छलनी आज़माइए।"],
+  noneMatch2: ["Try another name or filter.", "दूसरा नाम या फ़िल्टर आज़माइए।"],
   lowPay: ["Below {min}", "{min} से कम"],
   okPay: ["{min} or more", "{min} या ज़्यादा"],
   noOffer: ["No offer yet", "अभी दाम नहीं"],
@@ -515,14 +518,14 @@ export const W = {
   pcLine: ["Every white line is one stitch. Count them yourself.", "हर सफ़ेद लकीर एक टाँका है। खुद गिनकर देखिए।"],
   pcSpeed: ["{r} stitches a minute = {m}", "एक मिनट में {r} टाँके = {m}"],
   pcAsk: ["Fair price: at least {ask} a flower", "सही दाम: एक फूल के कम से कम {ask}"],
-  pcWage: ["At Punjab's lowest legal wage, {day} a day, plus 20%.", "पंजाब की न्यूनतम मज़दूरी {day} रोज़, और 20%."],
+  pcWage: ["At Punjab's lowest legal wage, {day} a day, plus 20%.", "पंजाब की न्यूनतम मज़दूरी {day} रोज़, और 20%।"],
   tagTitle: ["Craft shop tag", "दुकान का टैग"],
   tagSub: [
     "Tie it to the piece. The code carries the stitches themselves, so a shopper can see and count them.",
     "इसे कपड़े पर बाँधिए। कोड के अंदर ही टाँकों का नक्शा है, इसलिए ग्राहक खुद देखकर गिन सकता है।",
   ],
   tagHand: ["{h} of handwork", "हाथ का काम, {h}"],
-  tagCount: ["{n} stitches, sewn by hand", "हाथ से सिले {n} टाँके"],
+  tagCount: ["{n} stitches, sewn by hand", "हाथ से लगाए {n} टाँके"],
   tagBy: ["Made by {name}", "{name} का काम"],
   tagScan: ["Scan to see her stitches", "उसके टाँके देखने के लिए स्कैन कीजिए"],
   tagOpen: ["See what a shopper sees", "ग्राहक को क्या दिखता है"],
@@ -542,7 +545,7 @@ export const W = {
   ],
   recLeastPiece: [
     "Least pay for one piece, {n} × {one}, rounded up",
-    "एक कपड़े का कम से कम दाम, {n} × {one}, ऊपर का पूरा रुपया",
+    "एक कपड़े का कम से कम दाम, {n} × {one}, अगले पूरे रुपये तक",
   ],
   recPaid: ["Agreed pay for one flower", "एक फूल का तय दाम"],
   recDay: ["Which pays, for 8 hours", "इससे 8 घंटे के"],
@@ -571,10 +574,10 @@ export const W = {
   gOk: ["Orders at {min} a day or more", "{min} रोज़ या ज़्यादा वाले ऑर्डर"],
   gHours: ["Hours of handwork", "हाथ के काम के घंटे"],
   gAskAgain: ["Ask again on these orders", "इन ऑर्डरों पर फिर बात कीजिए"],
-  gAsk1: ["{design} for {buyer}", "{buyer} का {design}"],
+  gAsk1: ["{design} for {buyer}", "{design}, ख़रीदार: {buyer}"],
   gAsk2: [
-    "Pays {pay} a day. {offer} a flower was agreed, {ask} is the least.",
-    "रोज़ के {pay} बनते हैं। {offer} प्रति फूल तय हुआ, कम से कम {ask} होना चाहिए।",
+    "{maker}. Pays {pay} a day. {offer} a flower was agreed, {ask} is the least.",
+    "{maker}: रोज़ के {pay} बनते हैं। {offer} प्रति फूल तय हुआ, कम से कम {ask} होना चाहिए।",
   ],
   gNone: ["No orders yet", "अभी कोई ऑर्डर नहीं"],
   gNone2: [
@@ -621,11 +624,11 @@ export const W = {
   testNone: ["No cloths tested yet", "अभी कोई कपड़ा नहीं जाँचा"],
   testNone2: [
     "Count one flower by hand, photograph it, and see how close Sooi comes.",
-    "एक फूल हाथ से गिनिए, फ़ोटो लीजिए, और देखिए सुई कितनी पास आती है।",
+    "एक फूल के टाँके हाथ से गिनिए, फ़ोटो लीजिए, और देखिए सुई की गिनती कितनी पास आती है।",
   ],
   testHow: [
     "Count by hand first. Sooi's count stays hidden until you type yours, so it can't sway you.",
-    "पहले हाथ से गिनिए। आपकी गिनती लिखने तक सुई की गिनती छिपी रहती है, ताकि असर न पड़े।",
+    "पहले हाथ से गिनिए। जब तक आप अपनी गिनती न लिखें, सुई की गिनती छिपी रहती है, ताकि उसका असर न पड़े।",
   ],
   testHand: ["Your count by hand", "आपकी हाथ की गिनती"],
   testReveal: ["Compare", "मिलाइए"],

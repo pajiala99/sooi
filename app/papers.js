@@ -7,7 +7,7 @@ import { rs, one, clock, pieces, paysADay } from "../shared/price.js";
 import { pack, tagText, drawMap, unpack, MOST } from "../shared/map.js";
 import { openPhoto, strokes, toBlob, veil } from "./photo.js";
 import { wage, time, credit } from "./common.js";
-import { tell } from "./aloud.js";
+import { tell, stop } from "./aloud.js";
 
 export default async function (view, [kind, id]) {
   const f = await get("flowers", id);
@@ -177,7 +177,7 @@ async function proof(view, f, photo, region) {
     h("img", {
       class: "paper proofpic",
       src,
-      alt: t("pcHead", { n: f.count }) + ". " + t("pcAsk", { ask: rs(f.ask) }),
+      alt: stop(t("pcHead", { n: f.count })) + " " + t("pcAsk", { ask: rs(f.ask) }),
     }),
     h(
       "p",
@@ -372,7 +372,7 @@ async function record(view, f, photo, region) {
         "div",
         { class: "two" },
         h("figure", {}, c, h("figcaption", {}, t("recPhoto"), f.credit ? " " + credit(f.credit) + "." : "")),
-        h("figure", {}, m, h("figcaption", {}, t("recMap") + ". " + t("recRecount"))),
+        h("figure", {}, m, h("figcaption", {}, stop(t("recMap")) + " " + t("recRecount"))),
       ),
       h(
         "div",

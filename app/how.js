@@ -4,7 +4,7 @@ import { t, getLang } from "../shared/words.js";
 import { SAMPLES, BACK } from "../samples/index.js";
 import { tell, lines } from "./aloud.js";
 const T = {
-  sub: ["From one photo to the least to ask for.", "एक फ़ोटो से कम से कम दाम तक।"],
+  sub: ["From one photo to the least to ask for.", "एक फ़ोटो से उस दाम तक, जो कम से कम माँगना है।"],
   steps: [
     [
       "camera",
@@ -24,7 +24,7 @@ const T = {
       ["Speed", "रफ़्तार"],
       [
         "One minute of sewing shows how many stitches you finish in a minute. Nobody else's speed is used.",
-        "एक मिनट की सिलाई से पता चलता है कि आप एक मिनट में कितने टाँके लगाती हैं। किसी और की रफ़्तार नहीं ली जाती।",
+        "एक मिनट की कढ़ाई से पता चलता है कि आप एक मिनट में कितने टाँके लगाती हैं। किसी और की रफ़्तार नहीं ली जाती।",
       ],
     ],
     [
@@ -45,14 +45,14 @@ const T = {
     ],
     [
       "sound",
-      ["Read aloud", "बोलकर"],
+      ["Read aloud", "सुनिए"],
       [
         "Tap the speaker at the top. From then on Sooi reads every step aloud, so nobody has to be able to read. Tap it while it speaks to make it quiet.",
         "ऊपर स्पीकर पर टैप कीजिए। फिर सुई हर कदम बोलकर बताती है, इसलिए पढ़ना आना ज़रूरी नहीं। बोलते समय टैप करने से चुप हो जाती है।",
       ],
     ],
   ],
-  h1: ["When it gives no price", "कब दाम नहीं बताता"],
+  h1: ["When it gives no price", "सुई कब दाम नहीं बताती"],
   p1: [
     "Some stitches lie so close that a photo can't show them one by one. Then Sooi says so and gives no price. If the threads lie side by side, as in satin stitch, draw a line around one petal and Sooi tries to count it thread by thread. Otherwise it asks for a photo of the back of the cloth. If the back is also too tight, you can count by hand: tap once on every stitch and Sooi keeps the number.",
     "कुछ टाँके इतने पास होते हैं कि फ़ोटो में अलग नहीं दिखते। तब सुई साफ़ कह देती है और दाम नहीं बताती। अगर धागे साथ-साथ लगे हों, जैसे साटन के काम में, तो एक पंखुड़ी को उँगली से घेर दीजिए। सुई उसे एक-एक धागा करके गिनने की कोशिश करेगी। नहीं तो वह कपड़े के पीछे की फ़ोटो माँगती है। पीछे से भी न दिखें तो खुद गिनिए: हर टाँके पर एक टैप, गिनती सुई रखेगी।",

@@ -18,7 +18,7 @@ const NAMES = {
   shop: ["Craft shop, Chandigarh", "शिल्प की दुकान, चंडीगढ़"],
   bout: ["Boutique, Ludhiana", "बुटीक, लुधियाना"],
   star: ["Star flower", "तारा फूल"],
-  wheat: ["Wheat border", "गेहूँ की बॉर्डर"],
+  wheat: ["Wheat border", "गेहूँ का बॉर्डर"],
   dia: ["Diamond", "हीरा"],
   leaf: ["Small leaf", "छोटी पत्ती"],
 };
@@ -137,9 +137,12 @@ export default async function (view, [what]) {
               h(
                 "div",
                 { class: "t2" },
-                o.maker +
-                  ". " +
-                  t("gAsk2", { pay: rs(o.pay), offer: rs(o.rate, o.rate % 1 ? 2 : 0), ask: rs(o.ask) }),
+                t("gAsk2", {
+                  maker: o.maker,
+                  pay: rs(o.pay),
+                  offer: rs(o.rate, o.rate % 1 ? 2 : 0),
+                  ask: rs(o.ask),
+                }),
               ),
             ),
             btn(t("update"), () => form(flowers, o), { ic: "pen" }),

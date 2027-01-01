@@ -6,8 +6,8 @@ import { readTag, drawMap } from "../shared/map.js";
 import { clock, one } from "../shared/price.js";
 const W = {
   hand: ["{h} of handwork", "हाथ का काम, {h}"],
-  one: ["{n} stitches, sewn by hand", "हाथ से सिले {n} टाँके"],
-  many: ["{f} flowers, {n} stitches, sewn by hand", "{f} फूल, {n} टाँके, हाथ से सिले"],
+  one: ["{n} stitches, sewn by hand", "हाथ से लगाए {n} टाँके"],
+  many: ["{f} flowers, {n} stitches, sewn by hand", "{f} फूल, {n} टाँके, सब हाथ से"],
   by: ["Made by {w}", "{w} का काम"],
   on: ["Measured {d}", "{d} को नापा"],
   map: ["One flower, stitch by stitch", "एक फूल, टाँका-टाँका"],
@@ -27,7 +27,7 @@ const W = {
   ],
   c3: [
     "At her own speed of {r} stitches a minute, one flower took {t}.",
-    "एक मिनट में {r} टाँकों की उसकी अपनी रफ़्तार से एक फूल में {t} लगे।",
+    "उसकी अपनी रफ़्तार एक मिनट में {r} टाँके है। एक फूल में {t} लगे।",
   ],
   bad: ["This tag could not be read", "यह टैग पढ़ा नहीं गया"],
   bad2: ["Scan the code again, close and flat.", "कोड को पास से और सीधा रखकर फिर स्कैन कीजिए।"],

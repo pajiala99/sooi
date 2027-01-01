@@ -17,7 +17,7 @@ export const STEPS = [
     a: ["Count the stitches", "टाँके गिनिए"],
     b: [
       "One flower on a real shawl. Each white line is a stitch Sooi found. If a line is wrong, press {modeCut} and tap it. There is one on the gold sequin.",
-      "असली शॉल का एक फूल। हर सफ़ेद लकीर एक टाँका है जो सुई ने देखा। लकीर गलत हो तो {modeCut} दबाकर उस पर टैप कीजिए। एक गलत लकीर सुनहरे सितारे पर है।",
+      "असली शॉल का एक फूल। हर सफ़ेद लकीर एक टाँका है जो सुई ने देखा। लकीर ग़लत हो तो {modeCut} दबाकर उस पर टैप कीजिए। एक ग़लत लकीर सुनहरे सितारे पर है।",
     ],
   },
   {
@@ -26,7 +26,7 @@ export const STEPS = [
     a: ["Her own speed", "उसकी अपनी रफ़्तार"],
     b: [
       "One minute of sewing, seen from above. Sooi marks the new stitches in gold and works out how many she sews in a minute. This sample video is drawn, not filmed.",
-      "एक मिनट की सिलाई, ऊपर से। सुई नए टाँकों पर सुनहरी लकीर बनाती है और बताती है कि एक मिनट में कितने टाँके लगे। यह नमूना वीडियो बनाया हुआ है, असली नहीं।",
+      "एक मिनट की कढ़ाई, ऊपर से। सुई नए टाँकों पर सुनहरी लकीर बनाती है और बताती है कि एक मिनट में कितने टाँके लगे। यह नमूना वीडियो बनाया हुआ है, असली नहीं।",
     ],
   },
   {
@@ -50,7 +50,7 @@ export const STEPS = [
   {
     to: "measure/sample/3",
     on: COUNT,
-    a: ["When it can't count", "जब गिन नहीं सकती"],
+    a: ["When it can't count", "जब सुई नहीं गिन पाती"],
     b: [
       "Here the threads lie too close to tell the stitches apart. So Sooi gives no price and asks for a photo of the back.",
       "यहाँ धागे इतने पास हैं कि टाँके अलग नहीं दिखते। इसलिए सुई दाम नहीं बताती और पीछे की फ़ोटो माँगती है।",
