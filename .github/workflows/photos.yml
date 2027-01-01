@@ -1,0 +1,47 @@
+# Counts 240 drawn photos that no rule has ever seen, on GitHub's computers. Only on this branch, which is deleted afterwards.
+name: count unseen photos
+on:
+  push:
+    branches: [try-photos]
+permissions:
+  contents: read
+jobs:
+  count:
+    name: ${{ matrix.set }} with ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ref: running-stitch, set: wide5, seed: 1300000 }
+          - { ref: main, set: wide5, seed: 1300000 }
+          - { ref: running-stitch, set: wide4, seed: 1200000 }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy opencv-python-headless scikit-image==0.25.0
+      - name: Draw the photos
+        run: cd model && python3 photos.py ../data/${{ matrix.set }} 240 ${{ matrix.seed }} new
+      - name: Count them
+        run: JOBS=4 TAG=_try PHOTOS=data/${{ matrix.set }} node tests/count.mjs
+      - name: Figures
+        run: |
+          python3 - <<'PY'
+          import json
+          R = json.load(open("data/${{ matrix.set }}/result-counter_try.json"))
+          for kind in ("good", "satin", "far", "blur"):
+              a = [r for r in R if r["kind"] == kind]
+              p = [r for r in a if r["flag"] in ("ok", "check")]
+              off = [abs(r["count"] / r["true"] - 1) for r in p]
+              bad = [r for r, v in zip(p, off) if v > 0.25]
+              print("FIGURES", kind, "of", len(a), "priced", len(p), "miss %.2f" % (100 * sum(off) / max(1, len(off))), "bad", len(bad), "asked", sum(r["flag"] == "check" for r in bad), "low", sum(r["count"] < r["true"] for r in bad))
+          print("PHOTOS", json.dumps([[r["k"], r["kind"], r["layout"], r["true"], r["count"], r["second"], r["flag"]] for r in R], separators=(",", ":")))
+          PY
