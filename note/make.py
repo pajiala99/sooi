@@ -6,26 +6,89 @@
 
 The words are in this file. If a test is run again, change its figure in RESULTS.
 """
+
 import argparse, datetime, html, os, re, shutil, subprocess, sys, tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); CHROME = next((p for p in (os.environ.get("CHROME"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", r"C:\Program Files\Google\Chrome\Application\chrome.exe", shutil.which("google-chrome"), shutil.which("chromium")) if p and os.path.exists(p)), None) or sys.exit("Chrome was not found. CHROME=/path/to/chrome says where it is")
-a = argparse.ArgumentParser(); a.add_argument("--link", default=""); a.add_argument("--cloths", type=int, default=0); a.add_argument("--miss", type=float); a.add_argument("--worst", type=float); a = a.parse_args()
-if a.cloths and a.miss is None: sys.exit("--cloths needs --miss, the average miss in percent")
-now = datetime.date.today(); day = f"{now.day} {now:%B %Y}"; link = f'<a href="{html.escape(a.link)}">{html.escape(re.sub("^https?://", "", a.link).rstrip("/"))}</a>' if a.link else ""
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CHROME = next(
+    (
+        p
+        for p in (
+            os.environ.get("CHROME"),
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            shutil.which("google-chrome"),
+            shutil.which("chromium"),
+        )
+        if p and os.path.exists(p)
+    ),
+    None,
+) or sys.exit("Chrome was not found. CHROME=/path/to/chrome says where it is")
+a = argparse.ArgumentParser()
+a.add_argument("--link", default="")
+a.add_argument("--cloths", type=int, default=0)
+a.add_argument("--miss", type=float)
+a.add_argument("--worst", type=float)
+a = a.parse_args()
+if a.cloths and a.miss is None:
+    sys.exit("--cloths needs --miss, the average miss in percent")
+now = datetime.date.today()
+day = f"{now.day} {now:%B %Y}"
+link = (
+    f'<a href="{html.escape(a.link)}">{html.escape(re.sub("^https?://", "", a.link).rstrip("/"))}</a>'
+    if a.link
+    else ""
+)
 
 RESULTS = [
-    *([(f"{a.cloths} real cloths it had never seen", f"Average miss <b>{a.miss:g}%</b> against a count by hand" + (f", worst {a.worst:g}%" if a.worst is not None else ""))] if a.cloths else []),
-    ("One real shawl", "Front: <b>241</b> stitches marked, <b>252</b> by eye, average miss 7.0%. Back: <b>207</b> marked, <b>229</b> by eye, 11.4%. Not a fair test, because we chose settings on it"),
-    ("11 pictures to refuse", "<b>11 of 11</b> refused: packed stitches, too far away, people sewing, print, stripes, wood grain"),
-    ("A satin daisy it had never seen", "Line drawn around each petal: <b>8 of the 10</b> petals that can be counted by eye get a count, average miss <b>5.5%</b>, worst 11%. The rest get no number"),
-    ("Ten photos of other embroidery", "From the photo alone none gets a price, four of them rightly. With a line drawn around one petal, two satin petals are counted: 36 of 37 and 36 of 38 by eye"),
-    ("336 clear drawn photos", "Priced 286, average miss <b>5.0%</b> on patterns like the shawl, <b>12.7%</b> on others. 23 were more than a quarter wrong"),
-    ("144 hard drawn photos", "Like satin: priced 39 of 48, 15%. Too far: 26 of 48, 13%. Out of focus: <b>1 of 48</b>, far too low"),
-    ("135 drawn petals of satin stitch", "Line drawn around each: priced 99, average miss <b>11.3%</b>, one in ten more than a quarter wrong. The rest get no price"),
+    *(
+        [
+            (
+                f"{a.cloths} real cloths it had never seen",
+                f"Average miss <b>{a.miss:g}%</b> against a count by hand"
+                + (f", worst {a.worst:g}%" if a.worst is not None else ""),
+            )
+        ]
+        if a.cloths
+        else []
+    ),
+    (
+        "One real shawl",
+        "Front: <b>241</b> stitches marked, <b>252</b> by eye, average miss 7.0%. Back: <b>207</b> marked, <b>229</b> by eye, 11.4%. Not a fair test, because we chose settings on it",
+    ),
+    (
+        "11 pictures to refuse",
+        "<b>11 of 11</b> refused: packed stitches, too far away, people sewing, print, stripes, wood grain",
+    ),
+    (
+        "A satin daisy it had never seen",
+        "Line drawn around each petal: <b>8 of the 10</b> petals that can be counted by eye get a count, average miss <b>5.5%</b>, worst 11%. The rest get no number",
+    ),
+    (
+        "Ten photos of other embroidery",
+        "From the photo alone none gets a price, four of them rightly. With a line drawn around one petal, two satin petals are counted: 36 of 37 and 36 of 38 by eye",
+    ),
+    (
+        "336 clear drawn photos",
+        "Priced 286, average miss <b>5.0%</b> on patterns like the shawl, <b>12.7%</b> on others. 23 were more than a quarter wrong",
+    ),
+    (
+        "144 hard drawn photos",
+        "Like satin: priced 39 of 48, 15%. Too far: 26 of 48, 13%. Out of focus: <b>1 of 48</b>, far too low",
+    ),
+    (
+        "135 drawn petals of satin stitch",
+        "Line drawn around each: priced 99, average miss <b>11.3%</b>, one in ten more than a quarter wrong. The rest get no price",
+    ),
     ("15 drawn one-minute videos", "Her speed was <b>4.1%</b> off on average, worst 19%"),
 ]
 LIMITS = [
-    (f"<b>Real cloth.</b> {a.cloths} cloths so far. That is still few." if a.cloths else "<b>Real cloth.</b> Right counts come from one shawl, one satin daisy and four small pieces seen on the web, marked by eye on enlarged photos by an AI assistant. Other embroidery mostly gets no price. Next: 10 new cloths counted by hand."),
+    (
+        f"<b>Real cloth.</b> {a.cloths} cloths so far. That is still few."
+        if a.cloths
+        else "<b>Real cloth.</b> Right counts come from one shawl, one satin daisy and four small pieces seen on the web, marked by eye on enlarged photos by an AI assistant. Other embroidery mostly gets no price. Next: 10 new cloths counted by hand."
+    ),
     "<b>Kinds of stitch.</b> Straight stitches that can be seen one by one, as in phulkari. Not chain stitch, knots or beads.",
     "<b>Packed stitches.</b> Mostly no price. It asks for a photo of the back, tried so far on one shawl. She can also count by tapping.",
     "<b>Two strands.</b> One stitch sewn with two strands can show as two lines. In satin stitch the app asks. Elsewhere she removes one.",
@@ -66,11 +129,37 @@ table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;vertical-alig
 <footer>The picture is made by the app from its sample photo and a sample speed of 5 stitches a minute. Photo: Kritzolina, Wikimedia Commons, CC BY-SA 4.0.</footer>
 </body></html>"""
 src, pdf = os.path.join(HERE, "tech_note.html"), os.path.join(HERE, "Sooi_Tech_Note.pdf")
-# It must be one page. If a new line makes it longer, the space between lines goes first, then the letters get a little smaller.
-TIGHTER = ["", "li{margin-bottom:2px}th,td{padding:2.8px 0}h2{margin:7px 0 3px}", "li{margin-bottom:2px}th,td{padding:2.6px 0}h2{margin:7px 0 3px}body{font-size:8.4pt;line-height:1.38}", "li{margin-bottom:1.5px}th,td{padding:2.2px 0}h2{margin:6px 0 2px}body{font-size:8.2pt;line-height:1.35}"]
+# It must be one page. If a new line makes it longer, the space between lines goes first, then the letters get
+# a little smaller.
+TIGHTER = [
+    "",
+    "li{margin-bottom:2px}th,td{padding:2.8px 0}h2{margin:7px 0 3px}",
+    "li{margin-bottom:2px}th,td{padding:2.6px 0}h2{margin:7px 0 3px}body{font-size:8.4pt;line-height:1.38}",
+    "li{margin-bottom:1.5px}th,td{padding:2.2px 0}h2{margin:6px 0 2px}body{font-size:8.2pt;line-height:1.35}",
+]
 for css in TIGHTER:
     open(src, "w").write(page.replace("</style>", css + "</style>", 1))
-    with tempfile.TemporaryDirectory() as t: subprocess.run([CHROME, "--headless=new", f"--user-data-dir={t}", "--no-first-run", "--no-pdf-header-footer", "--allow-file-access-from-files", f"--print-to-pdf={pdf}", "file://" + src], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(
+            [
+                CHROME,
+                "--headless=new",
+                f"--user-data-dir={t}",
+                "--no-first-run",
+                "--no-pdf-header-footer",
+                "--allow-file-access-from-files",
+                f"--print-to-pdf={pdf}",
+                "file://" + src,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=60,
+        )
     n = len(re.findall(rb"/Type\s*/Page[^s]", open(pdf, "rb").read()))
-    if n == 1: break
-print(pdf, f"{n} page" + ("" if n == 1 else "s: TOO LONG, it must be one page. Shorten a line in RESULTS or LIMITS"))
+    if n == 1:
+        break
+print(
+    pdf,
+    f"{n} page" + ("" if n == 1 else "s: TOO LONG, it must be one page. Shorten a line in RESULTS or LIMITS"),
+)

@@ -1,15 +1,85 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Flowers test</title><style>body{font:14px system-ui;margin:10px;background:#fff}canvas{width:49%;margin:2px}</style><div id="pics"></div>
-<script type="module">
-import { count, around } from "../engine/counter.js"; import { flowers, middleFlower, regionOf, boxOf } from "../engine/count.js";
-const q = new URLSearchParams(location.search), files = (q.get("f") || "F1.jpg,F2.jpg,F3.jpg,F4.jpg").split(","), res = {};
-for (const f of files) {
-  const im = await createImageBitmap(await (await fetch("../data/real/" + f)).blob()), c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
-  const r = await count(c, { maps: true }), fl = flowers(r.all, r.thread).filter((k) => k.n >= 5), mid = middleFlower(fl, c.width, c.height);
-  let two = null; let g = null; if (mid) { g = regionOf(r.all, mid.idx, c.width, c.height); two = await count(c, { area: around(boxOf(g), c), region: g }); }
-  res[f] = { flag: r.flag, dropped: r.dropped, all: r.all.length, second: r.second, sure: r.sure, agree: r.agree, cover: r.cover, width: r.width, scale: +r.scale.toFixed(2), groups: fl.map((k) => k.n).slice(0, 12), chosen: mid?.n, close: two && { n: two.count, second: two.second, flag: two.flag, sure: two.sure, agree: two.agree, cover: two.cover, width: two.width, scale: +two.scale.toFixed(2), ms: two.ms } };
-  const hue = ["#fff", "#ffe14d", "#6df", "#f8a", "#9f6", "#fb4", "#c9f", "#4fd", "#f66", "#bbf"]; fl.forEach((k, g) => { x.strokeStyle = hue[g % 10]; x.lineWidth = 3; for (const i of k.idx) { const m = r.all[i], u = Math.cos(m.t) * m.L * 0.38, v = Math.sin(m.t) * m.L * 0.38; x.beginPath(); x.moveTo(m.x - u, m.y - v); x.lineTo(m.x + u, m.y + v); x.stroke(); } });
-  if (g) { x.fillStyle = "rgba(0,0,0,.5)"; for (let j = 0; j < g.H; j++) for (let i = 0; i < g.W; i++) if (!g.data[j * g.W + i]) x.fillRect(i * g.cell, j * g.cell, g.cell + 0.5, g.cell + 0.5); }
-  document.getElementById("pics").append(c);
-}
-window.result = res; document.title = "done";
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Flowers test</title
+  ><style>
+    body {
+      font: 14px system-ui;
+      margin: 10px;
+      background: #fff;
+    }
+    canvas {
+      width: 49%;
+      margin: 2px;
+    }
+  </style>
+  <div id="pics"></div>
+  <script type="module">
+    import { count, around } from "../engine/counter.js";
+    import { flowers, middleFlower, regionOf, boxOf } from "../engine/count.js";
+    const q = new URLSearchParams(location.search);
+    const files = (q.get("f") || "F1.jpg,F2.jpg,F3.jpg,F4.jpg").split(",");
+    const res = {};
+    for (const f of files) {
+      const im = await createImageBitmap(await (await fetch("../data/real/" + f)).blob());
+      const c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(im, 0, 0);
+      const r = await count(c, { maps: true });
+      const fl = flowers(r.all, r.thread).filter((k) => k.n >= 5);
+      const mid = middleFlower(fl, c.width, c.height);
+      let two = null;
+      let g = null;
+      if (mid) {
+        g = regionOf(r.all, mid.idx, c.width, c.height);
+        two = await count(c, { area: around(boxOf(g), c), region: g });
+      }
+      res[f] = {
+        flag: r.flag,
+        dropped: r.dropped,
+        all: r.all.length,
+        second: r.second,
+        sure: r.sure,
+        agree: r.agree,
+        cover: r.cover,
+        width: r.width,
+        scale: +r.scale.toFixed(2),
+        groups: fl.map((k) => k.n).slice(0, 12),
+        chosen: mid?.n,
+        close: two && {
+          n: two.count,
+          second: two.second,
+          flag: two.flag,
+          sure: two.sure,
+          agree: two.agree,
+          cover: two.cover,
+          width: two.width,
+          scale: +two.scale.toFixed(2),
+          ms: two.ms,
+        },
+      };
+      const hue = ["#fff", "#ffe14d", "#6df", "#f8a", "#9f6", "#fb4", "#c9f", "#4fd", "#f66", "#bbf"];
+      fl.forEach((k, g) => {
+        x.strokeStyle = hue[g % 10];
+        x.lineWidth = 3;
+        for (const i of k.idx) {
+          const m = r.all[i];
+          const u = Math.cos(m.t) * m.L * 0.38;
+          const v = Math.sin(m.t) * m.L * 0.38;
+          x.beginPath();
+          x.moveTo(m.x - u, m.y - v);
+          x.lineTo(m.x + u, m.y + v);
+          x.stroke();
+        }
+      });
+      if (g) {
+        x.fillStyle = "rgba(0,0,0,.5)";
+        for (let j = 0; j < g.H; j++)
+          for (let i = 0; i < g.W; i++)
+            if (!g.data[j * g.W + i]) x.fillRect(i * g.cell, j * g.cell, g.cell + 0.5, g.cell + 0.5);
+      }
+      document.getElementById("pics").append(c);
+    }
+    window.result = res;
+    document.title = "done";
+  </script>
+</html>

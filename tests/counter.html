@@ -1,16 +1,81 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Counter test</title><style>body{font:14px/1.5 system-ui;margin:20px}canvas{max-width:360px;margin:4px;vertical-align:top}</style><h1>Counter test</h1><pre id="out">running</pre><div id="pics"></div>
-<script type="module">
-import { count, warm } from "../engine/counter.js";
-const files = (new URLSearchParams(location.search).get("f") || "W2win.png,F1.jpg,F2.jpg,F3.jpg,F4.jpg,wide.jpg,needle.jpg").split(","), out = document.getElementById("out"), res = {};
-try {
-  const t = performance.now(), k = await warm(); res.start = { ms: Math.round(performance.now() - t), ...k }; const E = await (await fetch("../data/real/eye.json")).json();
-  for (const f of files) {
-    const im = await createImageBitmap(await (await fetch("../data/real/" + f)).blob()), c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
-    const r = await count(c), key = f.startsWith("W2") ? "W2" : f.split(".")[0], p = E[key]; const inn = p && r.all.filter((m) => p.boxes.some(([a, b, u, v]) => m.x >= a && m.x <= u && m.y >= b && m.y <= v) && Math.hypot(m.x - p.sequin[0], m.y - p.sequin[1]) > p.sequin[2]);
-    res[key] = { all: r.all.length, second: r.second, flag: r.flag, sure: r.sure, agree: r.agree, cover: r.cover, width: r.width, scale: +r.scale.toFixed(3), ms: r.ms, tried: r.tried.map((v) => v.join(" ")), eye: p?.marks.length, model: inn?.length };
-    x.lineWidth = 3; for (const m of r.all) { const u = Math.cos(m.t) * m.L * 0.38, v = Math.sin(m.t) * m.L * 0.38; x.strokeStyle = "#fff"; x.beginPath(); x.moveTo(m.x - u, m.y - v); x.lineTo(m.x + u, m.y + v); x.stroke(); }
-    document.getElementById("pics").append(c); out.textContent = JSON.stringify(res, null, 1);
-  }
-  window.result = res; document.title = "done";
-} catch (e) { out.textContent = "FAILED " + e.stack; window.result = { error: String(e) }; document.title = "failed"; }
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Counter test</title
+  ><style>
+    body {
+      font: 14px/1.5 system-ui;
+      margin: 20px;
+    }
+    canvas {
+      max-width: 360px;
+      margin: 4px;
+      vertical-align: top;
+    }
+  </style>
+  <h1>Counter test</h1>
+  <pre id="out">running</pre>
+  <div id="pics"></div>
+  <script type="module">
+    import { count, warm } from "../engine/counter.js";
+    const files = (
+      new URLSearchParams(location.search).get("f") ||
+      "W2win.png,F1.jpg,F2.jpg,F3.jpg,F4.jpg,wide.jpg,needle.jpg"
+    ).split(",");
+    const out = document.getElementById("out");
+    const res = {};
+    try {
+      const t = performance.now();
+      const k = await warm();
+      res.start = { ms: Math.round(performance.now() - t), ...k };
+      const E = await (await fetch("../data/real/eye.json")).json();
+      for (const f of files) {
+        const im = await createImageBitmap(await (await fetch("../data/real/" + f)).blob());
+        const c = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(im, 0, 0);
+        const r = await count(c);
+        const key = f.startsWith("W2") ? "W2" : f.split(".")[0];
+        const p = E[key];
+        const inn =
+          p &&
+          r.all.filter(
+            (m) =>
+              p.boxes.some(([a, b, u, v]) => m.x >= a && m.x <= u && m.y >= b && m.y <= v) &&
+              Math.hypot(m.x - p.sequin[0], m.y - p.sequin[1]) > p.sequin[2],
+          );
+        res[key] = {
+          all: r.all.length,
+          second: r.second,
+          flag: r.flag,
+          sure: r.sure,
+          agree: r.agree,
+          cover: r.cover,
+          width: r.width,
+          scale: +r.scale.toFixed(3),
+          ms: r.ms,
+          tried: r.tried.map((v) => v.join(" ")),
+          eye: p?.marks.length,
+          model: inn?.length,
+        };
+        x.lineWidth = 3;
+        for (const m of r.all) {
+          const u = Math.cos(m.t) * m.L * 0.38;
+          const v = Math.sin(m.t) * m.L * 0.38;
+          x.strokeStyle = "#fff";
+          x.beginPath();
+          x.moveTo(m.x - u, m.y - v);
+          x.lineTo(m.x + u, m.y + v);
+          x.stroke();
+        }
+        document.getElementById("pics").append(c);
+        out.textContent = JSON.stringify(res, null, 1);
+      }
+      window.result = res;
+      document.title = "done";
+    } catch (e) {
+      out.textContent = "FAILED " + e.stack;
+      window.result = { error: String(e) };
+      document.title = "failed";
+    }
+  </script>
+</html>

@@ -1,15 +1,81 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>By eye first</title>
-<style>body{margin:0;background:#fff;font:12px/1.3 system-ui}#g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#g figure{margin:0}#g img{width:100%;height:230px;object-fit:contain;background:#eee;display:block}canvas{display:block}</style><div id="g"></div><canvas id="c"></canvas>
-<script type="module">
-// Shows photos from wide.json with nothing of Sooi's on them, to count by eye before Sooi does.
-//    /tests/eye.html?set=sealed                             all of them, small
-//    window.crop("K33", [0.3, 0.4, 0.1, 0.08], 1200)        a part of one, enlarged, with a light ruler along the edges in shares of the whole photo
-const wide = await (await fetch("wide.json")).json(), g = document.getElementById("g"), c = document.getElementById("c"), x = c.getContext("2d"), kept = new Map();
-for (const k of wide[new URLSearchParams(location.search).get("set")] || []) { const f = wide.files[k], i = new Image(), b = document.createElement("figure"); i.crossOrigin = "anonymous"; i.src = wide.site + "thumb/" + f + "/500px-" + f.split("/").pop(); b.append(i, Object.assign(document.createElement("figcaption"), { textContent: k })); g.append(b); }
-window.crop = async (k, [ax, ay, aw, ah], wide1 = 1100) => {
-  if (!kept.has(k)) { kept.set(k, await createImageBitmap(await (await fetch(wide.site + wide.files[k])).blob())); } const i = kept.get(k), W = i.width, H = i.height; g.style.display = "none";
-  c.width = wide1; c.height = Math.round((wide1 * ah * H) / (aw * W)); x.imageSmoothingQuality = "high"; x.drawImage(i, ax * W, ay * H, aw * W, ah * H, 0, 0, c.width, c.height); x.font = "11px system-ui"; x.fillStyle = "#fff"; x.strokeStyle = "#000"; x.lineWidth = 3;
-  for (let q = 1; q < 10; q++) { const s = (v, X, Y) => { x.strokeText(v, X, Y); x.fillText(v, X, Y); }; s((ax + (aw * q) / 10).toFixed(3), (c.width * q) / 10 - 14, 10); s((ay + (ah * q) / 10).toFixed(3), 1, (c.height * q) / 10 + 4); } return { photo: W + "x" + H, crop: Math.round(aw * W) + "x" + Math.round(ah * H), drawn: c.width + "x" + c.height };
-};
-document.title = "ready";
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>By eye first</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      font: 12px/1.3 system-ui;
+    }
+    #g {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    #g figure {
+      margin: 0;
+    }
+    #g img {
+      width: 100%;
+      height: 230px;
+      object-fit: contain;
+      background: #eee;
+      display: block;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+  <div id="g"></div>
+  <canvas id="c"></canvas>
+  <script type="module">
+    // Shows photos from wide.json with nothing of Sooi's on them, to count by eye before Sooi does.
+    //    /tests/eye.html?set=sealed                             all of them, small
+    //    window.crop("K33", [0.3, 0.4, 0.1, 0.08], 1200)        a part of one, enlarged, with a light ruler along the edges in shares of the whole photo
+    const wide = await (await fetch("wide.json")).json();
+    const g = document.getElementById("g");
+    const c = document.getElementById("c");
+    const x = c.getContext("2d");
+    const kept = new Map();
+    for (const k of wide[new URLSearchParams(location.search).get("set")] || []) {
+      const f = wide.files[k];
+      const i = new Image();
+      const b = document.createElement("figure");
+      i.crossOrigin = "anonymous";
+      i.src = wide.site + "thumb/" + f + "/500px-" + f.split("/").pop();
+      b.append(i, Object.assign(document.createElement("figcaption"), { textContent: k }));
+      g.append(b);
+    }
+    window.crop = async (k, [ax, ay, aw, ah], wide1 = 1100) => {
+      if (!kept.has(k)) {
+        kept.set(k, await createImageBitmap(await (await fetch(wide.site + wide.files[k])).blob()));
+      }
+      const i = kept.get(k);
+      const W = i.width;
+      const H = i.height;
+      g.style.display = "none";
+      c.width = wide1;
+      c.height = Math.round((wide1 * ah * H) / (aw * W));
+      x.imageSmoothingQuality = "high";
+      x.drawImage(i, ax * W, ay * H, aw * W, ah * H, 0, 0, c.width, c.height);
+      x.font = "11px system-ui";
+      x.fillStyle = "#fff";
+      x.strokeStyle = "#000";
+      x.lineWidth = 3;
+      for (let q = 1; q < 10; q++) {
+        const s = (v, X, Y) => {
+          x.strokeText(v, X, Y);
+          x.fillText(v, X, Y);
+        };
+        s((ax + (aw * q) / 10).toFixed(3), (c.width * q) / 10 - 14, 10);
+        s((ay + (ah * q) / 10).toFixed(3), 1, (c.height * q) / 10 + 4);
+      }
+      return {
+        photo: W + "x" + H,
+        crop: Math.round(aw * W) + "x" + Math.round(ah * H),
+        drawn: c.width + "x" + c.height,
+      };
+    };
+    document.title = "ready";
+  </script>
+</html>

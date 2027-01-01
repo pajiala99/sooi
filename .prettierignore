@@ -1,0 +1,12 @@
+vendor/
+data/
+dist/
+old/
+note/
+results/
+model/out/
+*.md
+*.json
+*.webmanifest
+*.yml
+*.yaml

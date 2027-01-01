@@ -1,29 +1,223 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Any photo</title>
-<style>body{font:13px/1.4 system-ui;margin:8px;background:#fff}#pics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}canvas{width:100%;display:block}figcaption{padding:2px 0 6px}figure{margin:0}td{padding:2px 12px 2px 0}table{margin-bottom:12px}</style><div id="pics"></div>
-<script type="module">
-// Puts any photos through the same steps as the app (open, count the whole, pick the middle flower, count it from closer) and draws what it found.
-//    /tests/wide.html?u=address|address...      the photos are only shown, nothing is kept
-//    /tests/wide.html?set=open      runs the places of that set in wide.json and compares them with the counts by eye
-//    /tests/wide.html?set=round&rows=/engine/model/rows.onnx      also shows what the thread reader alone finds in the drawn line, believed or not
-//    window.look(address, {area: [x, y, w, h]})      one photo, or a part of it (shares of its width and height, 0 to 1), to look closer the way she would by coming nearer
-import { count, around } from "../engine/counter.js"; import { flowers, middleFlower, apart, regionOf, regionFrom, boxOf } from "../engine/count.js"; import { openPhoto, strokes, veil } from "../app/photo.js"; import { ridges } from "../engine/ridges.js";
-const net = new URLSearchParams(location.search).get("rows"); let read = null;
-if (net) { await new Promise((yes, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../vendor/ort.wasm.min.js", onload: yes, onerror: no }))); ort.env.wasm.wasmPaths = new URL("../vendor/", location.href).href; ort.env.wasm.numThreads = 1; const s = await ort.InferenceSession.create(net, { executionProviders: ["wasm"] }); read = async (data, rest, N) => (await s.run({ strip: new ort.Tensor("float32", data, [1, 3, 24, N]), rest: new ort.Tensor("float32", rest, [1, 2, N]) })).answer.data; }
-const pics = document.getElementById("pics"), short = (r) => ({ n: r.count, second: r.second, flag: r.flag, sure: r.sure, agree: r.agree, cover: r.cover, width: r.width, sharp: r.sharp, soft: r.soft, reach: r.reach, bare: r.bare, rows: !!r.rows, big: !!r.big, scale: +r.scale.toFixed(2), tried: r.tried?.map((t) => t.join(" ")) });
-window.result = [];
-window.look = async (u, { area = null, ring = null, name = "", most = 2200, show = "flower" } = {}) => {
-  let c = await openPhoto(u, area ? 8000 : most);
-  if (area) { const [x, y, w, h] = area, W = Math.round(c.width * w), H = Math.round(c.height * h), k = Math.min(1, most / Math.max(W, H)), d = document.createElement("canvas"); d.width = W * k; d.height = H * k; const g = d.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(c, c.width * x, c.height * y, W, H, 0, 0, d.width, d.height); c = d; }
-  const all = await count(c, { maps: true }); let one = null, region = null;
-  if (ring) { const [ax, ay, aw, ah] = area || [0, 0, 1, 1]; region = regionFrom(ring.map(([x, y]) => [((x - ax) / aw) * c.width, ((y - ay) / ah) * c.height]), c.width, c.height); one = await count(c, { area: around(boxOf(region), c), region, from: all.width ? (all.scale * 10) / all.width : 0 }); }      // a line drawn around a part, as she can do with a finger
-  else if (!["none", "far"].includes(all.flag)) { const fs = flowers(all.all, all.thread), g = !apart(fs) && middleFlower(fs, c.width, c.height); if (g) { region = regionOf(all.all, g.idx, c.width, c.height); one = await count(c, { area: around(boxOf(region), c), region, from: all.width ? (all.scale * 10) / all.width : 0 }); } }
-  const near = read && region ? await ridges(c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data, c.width, c.height, region, (one?.width || all.width || 10) / 1.3, read, { x: 0, y: 0 }) : null, side = near?.big ? null : near;
-  const d = document.createElement("canvas"), k = Math.min(1, 1100 / c.width); d.width = c.width * k; d.height = c.height * k; const x = d.getContext("2d"); x.drawImage(c, 0, 0, d.width, d.height); if (region && show === "flower") { x.imageSmoothingEnabled = true; x.drawImage(veil(region, 110), 0, 0, d.width, d.height); }
-  strokes(x, side ? side.marks : show === "flower" && one ? one.marks : all.all, k); const r = { name, size: c.width + "x" + c.height, whole: short(all), one: one && short(one), side: side && { n: side.count, second: +side.second.toFixed(1), third: +side.third.toFixed(1), score: +side.score.toFixed(2), gap: +side.gap.toFixed(1), long: +side.long.toFixed(1), looks: side.looks.map((l) => [+l.from.toFixed(1), l.count, +l.second.toFixed(1), +l.third.toFixed(1)].join(" ")) } }, fig = document.createElement("figure"), cap = document.createElement("figcaption"); cap.textContent = `${name} ${r.size}. Whole: ${all.count} ${all.flag} (second ${all.second}, sure ${all.sure}, soft ${all.soft}). ${one ? `One flower: ${one.count} ${one.flag} (second ${one.second}, sure ${one.sure}, thread ${one.width})` : ""}${r.side ? ` Side by side: ${r.side.n} (second ${r.side.second}, score ${r.side.score}, ${r.side.long} long)` : ""}`; fig.append(d, cap); pics.append(fig); window.result.push(r); return r;
-};
-const wide = await (await fetch("wide.json")).json(), set = new URLSearchParams(location.search).get("set"), table = document.createElement("table"); window.table = [];
-if (set) document.body.prepend(table); for (const p of set ? wide.places.filter((q) => set.split(",").includes(q.set)) : []) {
-  const r = await window.look(wide.site + wide.files[p.file], { name: `${p.file} ${p.name}`, area: p.area, ring: p.ring, show: p.use === "whole" ? "all" : "flower" }), g = p.use === "whole" ? r.whole : r.one || r.whole, priced = ["ok", "check"].includes(g.flag), row = [p.file, p.name, p.eye ?? "no price", priced ? g.n : "refused (" + g.flag + ", " + g.n + ")", g.flag, priced && p.eye ? Math.round((100 * (g.n - p.eye)) / p.eye) + "%" : "", ...(r.side ? ["side by side " + r.side.n, "second " + r.side.second, "third " + r.side.third, "score " + r.side.score, "long " + r.side.long] : []), g.sure, g.agree, g.width]; window.table.push(row); table.insertAdjacentHTML("beforeend", "<tr></tr>"); for (const v of row) table.lastElementChild.lastElementChild?.insertAdjacentElement("beforeend", Object.assign(document.createElement("td"), { textContent: v }));
-}
-for (const u of (new URLSearchParams(location.search).get("u") || "").split("|").filter(Boolean)) await window.look(u, { name: decodeURIComponent(u.split("/").pop()).slice(0, 40) }); document.title = "done";
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Any photo</title>
+  <style>
+    body {
+      font: 13px/1.4 system-ui;
+      margin: 8px;
+      background: #fff;
+    }
+    #pics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+    }
+    figcaption {
+      padding: 2px 0 6px;
+    }
+    figure {
+      margin: 0;
+    }
+    td {
+      padding: 2px 12px 2px 0;
+    }
+    table {
+      margin-bottom: 12px;
+    }
+  </style>
+  <div id="pics"></div>
+  <script type="module">
+    // Puts any photos through the same steps as the app (open, count the whole, pick the middle flower, count it from closer) and draws what it found.
+    //    /tests/wide.html?u=address|address...      the photos are only shown, nothing is kept
+    //    /tests/wide.html?set=open      runs the places of that set in wide.json and compares them with the counts by eye
+    //    /tests/wide.html?set=round&rows=/engine/model/rows.onnx      also shows what the thread reader alone finds in the drawn line, believed or not
+    //    window.look(address, {area: [x, y, w, h]})      one photo, or a part of it (shares of its width and height, 0 to 1), to look closer the way she would by coming nearer
+    import { count, around } from "../engine/counter.js";
+    import { flowers, middleFlower, apart, regionOf, regionFrom, boxOf } from "../engine/count.js";
+    import { openPhoto, strokes, veil } from "../app/photo.js";
+    import { ridges } from "../engine/ridges.js";
+    const net = new URLSearchParams(location.search).get("rows");
+    let read = null;
+    if (net) {
+      await new Promise((yes, no) =>
+        document.head.append(
+          Object.assign(document.createElement("script"), {
+            src: "../vendor/ort.wasm.min.js",
+            onload: yes,
+            onerror: no,
+          }),
+        ),
+      );
+      ort.env.wasm.wasmPaths = new URL("../vendor/", location.href).href;
+      ort.env.wasm.numThreads = 1;
+      const s = await ort.InferenceSession.create(net, { executionProviders: ["wasm"] });
+      read = async (data, rest, N) =>
+        (
+          await s.run({
+            strip: new ort.Tensor("float32", data, [1, 3, 24, N]),
+            rest: new ort.Tensor("float32", rest, [1, 2, N]),
+          })
+        ).answer.data;
+    }
+    const pics = document.getElementById("pics");
+    const short = (r) => ({
+      n: r.count,
+      second: r.second,
+      flag: r.flag,
+      sure: r.sure,
+      agree: r.agree,
+      cover: r.cover,
+      width: r.width,
+      sharp: r.sharp,
+      soft: r.soft,
+      reach: r.reach,
+      bare: r.bare,
+      rows: !!r.rows,
+      big: !!r.big,
+      scale: +r.scale.toFixed(2),
+      tried: r.tried?.map((t) => t.join(" ")),
+    });
+    window.result = [];
+    window.look = async (u, { area = null, ring = null, name = "", most = 2200, show = "flower" } = {}) => {
+      let c = await openPhoto(u, area ? 8000 : most);
+      if (area) {
+        const [x, y, w, h] = area;
+        const W = Math.round(c.width * w);
+        const H = Math.round(c.height * h);
+        const k = Math.min(1, most / Math.max(W, H));
+        const d = document.createElement("canvas");
+        d.width = W * k;
+        d.height = H * k;
+        const g = d.getContext("2d", { willReadFrequently: true });
+        g.imageSmoothingQuality = "high";
+        g.drawImage(c, c.width * x, c.height * y, W, H, 0, 0, d.width, d.height);
+        c = d;
+      }
+      const all = await count(c, { maps: true });
+      let one = null;
+      let region = null;
+      // a line drawn around a part, as she can do with a finger
+      if (ring) {
+        const [ax, ay, aw, ah] = area || [0, 0, 1, 1];
+        region = regionFrom(
+          ring.map(([x, y]) => [((x - ax) / aw) * c.width, ((y - ay) / ah) * c.height]),
+          c.width,
+          c.height,
+        );
+        one = await count(c, {
+          area: around(boxOf(region), c),
+          region,
+          from: all.width ? (all.scale * 10) / all.width : 0,
+        });
+      } else if (!["none", "far"].includes(all.flag)) {
+        const fs = flowers(all.all, all.thread);
+        const g = !apart(fs) && middleFlower(fs, c.width, c.height);
+        if (g) {
+          region = regionOf(all.all, g.idx, c.width, c.height);
+          one = await count(c, {
+            area: around(boxOf(region), c),
+            region,
+            from: all.width ? (all.scale * 10) / all.width : 0,
+          });
+        }
+      }
+      const near =
+        read && region
+          ? await ridges(
+              c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data,
+              c.width,
+              c.height,
+              region,
+              (one?.width || all.width || 10) / 1.3,
+              read,
+              { x: 0, y: 0 },
+            )
+          : null;
+      const side = near?.big ? null : near;
+      const d = document.createElement("canvas");
+      const k = Math.min(1, 1100 / c.width);
+      d.width = c.width * k;
+      d.height = c.height * k;
+      const x = d.getContext("2d");
+      x.drawImage(c, 0, 0, d.width, d.height);
+      if (region && show === "flower") {
+        x.imageSmoothingEnabled = true;
+        x.drawImage(veil(region, 110), 0, 0, d.width, d.height);
+      }
+      strokes(x, side ? side.marks : show === "flower" && one ? one.marks : all.all, k);
+      const r = {
+        name,
+        size: c.width + "x" + c.height,
+        whole: short(all),
+        one: one && short(one),
+        side: side && {
+          n: side.count,
+          second: +side.second.toFixed(1),
+          third: +side.third.toFixed(1),
+          score: +side.score.toFixed(2),
+          gap: +side.gap.toFixed(1),
+          long: +side.long.toFixed(1),
+          looks: side.looks.map((l) =>
+            [+l.from.toFixed(1), l.count, +l.second.toFixed(1), +l.third.toFixed(1)].join(" "),
+          ),
+        },
+      };
+      const fig = document.createElement("figure");
+      const cap = document.createElement("figcaption");
+      cap.textContent = `${name} ${r.size}. Whole: ${all.count} ${all.flag} (second ${all.second}, sure ${all.sure}, soft ${all.soft}). ${one ? `One flower: ${one.count} ${one.flag} (second ${one.second}, sure ${one.sure}, thread ${one.width})` : ""}${r.side ? ` Side by side: ${r.side.n} (second ${r.side.second}, score ${r.side.score}, ${r.side.long} long)` : ""}`;
+      fig.append(d, cap);
+      pics.append(fig);
+      window.result.push(r);
+      return r;
+    };
+    const wide = await (await fetch("wide.json")).json();
+    const set = new URLSearchParams(location.search).get("set");
+    const table = document.createElement("table");
+    window.table = [];
+    if (set) document.body.prepend(table);
+    for (const p of set ? wide.places.filter((q) => set.split(",").includes(q.set)) : []) {
+      const r = await window.look(wide.site + wide.files[p.file], {
+        name: `${p.file} ${p.name}`,
+        area: p.area,
+        ring: p.ring,
+        show: p.use === "whole" ? "all" : "flower",
+      });
+      const g = p.use === "whole" ? r.whole : r.one || r.whole;
+      const priced = ["ok", "check"].includes(g.flag);
+      const row = [
+        p.file,
+        p.name,
+        p.eye ?? "no price",
+        priced ? g.n : "refused (" + g.flag + ", " + g.n + ")",
+        g.flag,
+        priced && p.eye ? Math.round((100 * (g.n - p.eye)) / p.eye) + "%" : "",
+        ...(r.side
+          ? [
+              "side by side " + r.side.n,
+              "second " + r.side.second,
+              "third " + r.side.third,
+              "score " + r.side.score,
+              "long " + r.side.long,
+            ]
+          : []),
+        g.sure,
+        g.agree,
+        g.width,
+      ];
+      window.table.push(row);
+      table.insertAdjacentHTML("beforeend", "<tr></tr>");
+      for (const v of row)
+        table.lastElementChild.lastElementChild?.insertAdjacentElement(
+          "beforeend",
+          Object.assign(document.createElement("td"), { textContent: v }),
+        );
+    }
+    for (const u of (new URLSearchParams(location.search).get("u") || "").split("|").filter(Boolean))
+      await window.look(u, { name: decodeURIComponent(u.split("/").pop()).slice(0, 40) });
+    document.title = "done";
+  </script>
+</html>

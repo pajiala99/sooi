@@ -1,0 +1,4 @@
+# How the Python is formatted: black .
+[tool.black]
+line-length = 110
+extend-exclude = "^/(vendor|data|dist|old|results|model/out)/"
