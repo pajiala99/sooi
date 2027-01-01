@@ -81,13 +81,17 @@ export default async function (view, [step = "", which = ""]) {
     step = "price";
     history.replaceState(null, "", "#/measure/price");
   }
-  if (step && !f?.photo) step = "";
+  if (step === "live") {
+    // browsers give the camera only to pages that came over https, or from this computer itself
+    if (settings().consent && navigator.mediaDevices?.getUserMedia) f ||= fresh();
+    else step = "";
+  } else if (step && !f?.photo) step = "";
   if ((step === "speed" || step === "price") && !usable()) step = "check";
   if (step === "price" && !f.speed) step = "speed";
-  const show = { check: checkStep, speed: speedStep, price: priceStep }[step] || photoStep;
+  const show = { live: liveStep, check: checkStep, speed: speedStep, price: priceStep }[step] || photoStep;
   view.append(
     h("nav", { class: "bc" }, h("a", { href: "#/" }, t("home")), " / ", t("measureFlower")),
-    stepper(["", "check", "speed", "price"].indexOf(step)),
+    stepper(Math.max(0, ["", "check", "speed", "price"].indexOf(step))),
   );
   return show(view);
 }
@@ -187,6 +191,17 @@ export function photoButtons(take, { big = true } = {}) {
     gal,
   ];
 }
+function taken(photo) {
+  f = { ...fresh(f.side), photo, speed: f.speed, name: f.name };
+  go("measure/check");
+}
+// the camera that counts while she aims
+async function liveStep(view) {
+  view.classList.add("narrow", "aiming");
+  const { default: live } = await import("./live.js");
+  const speed = f.speed || (await all("speeds"))[0];
+  return live(view, { back: f.side === "back", speed, take: taken });
+}
 function photoStep(view) {
   view.classList.add("narrow");
   const back = f?.side === "back";
@@ -198,15 +213,17 @@ function photoStep(view) {
     wait.className = "note";
     wait.textContent = t("opening");
     try {
-      const photo = await openPhoto(file);
-      f = { ...fresh(f.side), photo, speed: f.speed, name: f.name };
-      go("measure/check");
+      taken(await openPhoto(file));
     } catch (e) {
       console.warn(e);
       wait.className = "note bad";
       wait.textContent = t(whyShut(file));
     }
   };
+  const [shoot, pick, ...rest] = photoButtons(take);
+  const live =
+    !!navigator.mediaDevices?.getUserMedia &&
+    btn(t("liveBtn"), async () => (await agreed()) && go("measure/live"), { kind: "big", ic: "video" });
   view.append(
     h(
       "div",
@@ -222,7 +239,7 @@ function photoStep(view) {
         ["frame", "tipFill"],
       ].map(([i, w]) => h("li", {}, icon(i, "l"), t(w))),
     ),
-    h("div", { class: "row stack" }, photoButtons(take)),
+    h("div", { class: "row stack" }, shoot, shoot && live, pick, !shoot && live, ...rest),
     h("p", { class: "small faint", style: "margin-top:12px" }, t("local")),
     wait,
     (!back &&

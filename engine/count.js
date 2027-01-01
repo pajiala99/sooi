@@ -21,6 +21,7 @@ export const RULES = {
   ladder: [160, 256, 384, 576, 864, 1296],
   piece: 384,
   long: 1536,
+  live: 1080,
   finer: 0.72,
   fill: 0.5,
   own: 0.8,
@@ -295,11 +296,12 @@ function filled(a, b, ok = null) {
 
 // Finds the size at which the thread is read best, then counts there.
 // see(s, box) must return the network's answer for the photo, or for a piece of it, at scale s. from: a scale
-// that is already known to be about right.
-export async function measure(see, w, h, from, thr = RULES.thr) {
+// that is already known to be about right. live: for the live camera, which asks her to come closer instead of
+// enlarging a thin thread.
+export async function measure(see, w, h, from, thr = RULES.thr, live = false) {
   const long = Math.max(w, h);
   const whole = { x: 0, y: 0, w, h };
-  const top = Math.min(2, RULES.long / long);
+  const top = live ? Math.min(1, RULES.live / long) : Math.min(2, RULES.long / long);
   const low = Math.min(top, 96 / long);
   const tried = [];
   let best = null;
@@ -873,11 +875,14 @@ export function middleFlower(groups, w, h) {
   );
 }
 // Stitches that do not touch each other: the back of the cloth, or running stitch. No flower can be picked
-// out there, so she draws around it.
+// out there, so she draws around it. In photos of the front at least two stitches in three are in a group of
+// five or more, on the back at most one in three.
 export const apart = (groups) => {
-  const all = groups.reduce((s, g) => s + g.n, 0);
+  const sum = (list) => list.reduce((s, g) => s + g.n, 0);
+  const all = sum(groups);
   const most = groups[0]?.n || 0;
-  return all >= RULES.minMarks && most < 12 && most * 2 < all;
+  const grouped = sum(groups.filter((g) => g.n >= RULES.minMarks));
+  return all >= RULES.minMarks && ((most < 12 && most * 2 < all) || grouped * 2 < all);
 };
 // chosen: indices of ms. Every place belongs to the nearest stitch, up to a little beyond its edge.
 export function regionOf(ms, chosen, w, h) {

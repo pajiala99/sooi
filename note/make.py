@@ -93,6 +93,7 @@ LIMITS = [
     "<b>Packed stitches.</b> Mostly no price. It asks for a photo of the back, tried so far on one shawl. She can also count by tapping.",
     "<b>Two strands.</b> One stitch sewn with two strands can show as two lines. In satin stitch the app asks. Elsewhere she removes one.",
     "<b>Speed.</b> Read on drawn videos only. 14 real ones from the web, not filmed our way, got no speed. She can also tap along.",
+    "<b>Live camera.</b> Tried on films made from photos, not yet on a phone held over real cloth.",
     "<b>Price.</b> The least the law allows for her time. Thread and skill are not in it.",
 ]
 row = lambda k, v: f"<tr><th>{k}</th><td>{v}</td></tr>"
@@ -122,6 +123,7 @@ table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;vertical-alig
 <li><b>Our own U-Net,</b> trained from zero on a laptop. 843,027 parameters, 1.7 MB. It runs inside the phone's browser with ONNX Runtime Web and needs no internet. One flower takes half a second on our laptop.</li>
 <li><b>Two counts.</b> At each spot the model gives the stitch's centre, direction, length and width, which become the marks. It also says how many stitches lie there, which adds up to a second count. If the two differ, or thread has no mark, Sooi asks her to check. If it is far off, or the photo is not sharp, there is no price.</li>
 <li><b>A second, smaller network</b> (302,555 parameters, 0.6 MB) counts threads that lie side by side, as in satin stitch, when she draws a line around one petal. She is always asked to check the lines.</li>
+<li><b>Live camera.</b> The first network also counts while she aims. Between two counts the app follows the cloth, so the lines stay on the stitches, and it says what to change: closer, more light, hold still.</li>
 <li><b>Video.</b> The first network looks at up to 26 pictures from the minute and finds which stitches are new, and when each came.</li>
 <li><b>APIs.</b> None needed. The phone's own voice reads the answer. Sarvam's Hindi voice is optional, and gets only that sentence.</li></ul>
 <h2>Results so far</h2><table>{"".join(row(*r) for r in RESULTS)}</table>

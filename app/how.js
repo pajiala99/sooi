@@ -69,8 +69,8 @@ const T = {
   ],
   h3: ["Your photos", "आपकी फ़ोटो"],
   p3: [
-    "Counting happens on this phone, so photos are never sent anywhere. You can delete one flower, or everything, at any time.",
-    "गिनती इसी फ़ोन में होती है, इसलिए फ़ोटो कहीं नहीं भेजी जाती। आप एक फूल या सब कुछ कभी भी मिटा सकती हैं।",
+    "Counting happens on this phone, so photos are never sent anywhere. What the live camera sees is counted and forgotten, until you take the photo. You can delete one flower, or everything, at any time.",
+    "गिनती इसी फ़ोन में होती है, इसलिए फ़ोटो कहीं नहीं भेजी जाती। लाइव कैमरा जो देखता है वह गिनकर भूल जाता है, जब तक आप फ़ोटो न लें। आप एक फूल या सब कुछ कभी भी मिटा सकती हैं।",
   ],
   h4: ["Where the figures come from", "आँकड़े कहाँ से आए"],
   l4: [
@@ -79,8 +79,8 @@ const T = {
       "न्यूनतम मज़दूरी: पंजाब, अकुशल काम, 1 मई 2026 से ₹518.69 रोज़। सेटिंग में बदल सकती हैं।",
     ],
     [
-      "The extra 20%: Ethical Trading Initiative, guide to fair piece rates for homeworkers.",
-      "20% ज़्यादा: एथिकल ट्रेडिंग इनिशिएटिव की गाइड, घर से काम करने वालों के सही दाम पर।",
+      "The extra 20%: Ethical Trading Initiative, guide to fair piece rates for homeworkers. British minimum wage law uses the same sum.",
+      "20% ज़्यादा: एथिकल ट्रेडिंग इनिशिएटिव की गाइड, घर से काम करने वालों के सही दाम पर। ब्रिटेन का न्यूनतम मज़दूरी कानून भी यही हिसाब लगाता है।",
     ],
   ],
   credit: ["Sample photos, cropped. ", "नमूना फ़ोटो, काटी हुई। "],

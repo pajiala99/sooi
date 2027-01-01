@@ -32,7 +32,7 @@ Each link opens the app at that step.
 | [6. Turn the cloth over](https://sooi.onrender.com/app/#/tour/6) | On the back each stitch is one short dash, so it counts those |
 | [7. Count satin stitch](https://sooi.onrender.com/app/#/tour/7) | Draw a line around one petal, and a second network counts it thread by thread |
 | [8. Open a group's orders](https://sooi.onrender.com/app/#/tour/8) | What each order really pays for a day of work. These orders are invented |
-| [9. Use your own cloth](https://sooi.onrender.com/app/#/tour/9) | A kurta, a dupatta, a cushion cover |
+| [9. Use your own cloth](https://sooi.onrender.com/app/#/tour/9) | A kurta, a dupatta, a cushion cover. **Live camera** counts while you aim |
 
 <p>
   <img src="docs/screens/price.jpg" width="32%" alt="The result on a phone: the least to ask for one flower, the time it took and the speed it is based on">
@@ -62,10 +62,16 @@ All of this runs inside the phone's browser and keeps working with no internet.
   trusted, there is no price.
 - **Threads side by side.** For satin stitch she draws a line around one petal, and a second, smaller network (302,555
   parameters, 0.6 MB) counts it thread by thread. She is always asked to check those lines.
+- **Live camera.** It counts while she aims. The lines stay on the stitches as her hand moves, because Sooi follows the
+  cloth 20 times a second between two counts. It tells her to come closer, hold still or find more light. Nothing is
+  recorded.
 - **Speed.** Sooi takes up to 26 pictures from the minute, lays them over each other, and finds which stitches are new and
   when each one came.
 - **Price.** Plain arithmetic, shown on the screen. The wage is Punjab's lowest for unskilled work, ₹518.69 for a day of
-  eight hours from 1 May 2026. The extra 20% follows the Ethical Trading Initiative's guide, so that slower work still earns it.
+  eight hours from 1 May 2026. The extra 20% follows the Ethical Trading Initiative's guide, so that slower work still
+  earns it. British law
+  [uses the same sum](https://www.gov.uk/minimum-wage-different-types-work/paid-per-task-or-piece-of-work-done) for fair
+  pay by the piece. What was missing for handwork is the count.
 - **Proof.** A marked photo for the trader, a tag for a craft shop with every stitch in its code, a record for an exporter,
   and a list for a women's group that shows what each order really pays for a day.
 
@@ -94,6 +100,7 @@ with every stitch marked. A count she corrects is kept for teaching only if she 
 - Right counts on real cloth come from one shawl, one daisy and four small pieces. Other embroidery mostly gets no price.
 - It reads straight stitches that can be seen one by one. Not chain stitch, knots or beads.
 - Speed has only been read from drawn videos. She can also tap once for each stitch.
+- The live camera has been tested with filmed photos in Chrome, not yet on a phone over real cloth.
 - The price covers her time, not thread or skill.
 - No artisan has used it yet.
 

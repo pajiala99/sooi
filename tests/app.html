@@ -1424,6 +1424,212 @@
       say(!found.thin.length, "no column is squeezed to a few letters", found.thin.join("; "));
       say(!found.split.length, "no word is broken in the middle", found.split.join("; "));
     },
+    // the camera that counts while she aims. A canvas stands in for the camera, so the test knows what it sees
+    async live() {
+      const cv = Object.assign(document.createElement("canvas"), { width: 1280, height: 960 });
+      const c = cv.getContext("2d");
+      const im = await createImageBitmap(await (await fetch("../samples/flower-1.jpg")).blob());
+      const low = Object.assign(document.createElement("canvas"), { width: 40, height: 30 });
+      // x, y: the place of the photo in the middle of the picture. size: how much of the photo is seen
+      const first = { x: 560, y: 470, size: 1100, dark: 0, soft: false, wall: false };
+      let see = { ...first };
+      const paint = () => {
+        const k = 960 / see.size;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = "#b9a58f";
+        c.fillRect(0, 0, 1280, 960);
+        if (!see.wall) c.drawImage(im, 640 - see.x * k, 480 - see.y * k, im.width * k, im.height * k);
+        if (see.soft) {
+          low.getContext("2d").drawImage(cv, 0, 0, 40, 30);
+          c.drawImage(low, 0, 0, 1280, 960);
+        }
+        c.fillStyle = `rgba(0,0,0,${see.dark})`;
+        c.fillRect(0, 0, 1280, 960);
+        // a camera's picture is never quite still
+        c.fillStyle = `rgba(0,0,0,${0.004 + 0.004 * Math.random()})`;
+        c.fillRect(0, 0, 1280, 960);
+      };
+      const timer = setInterval(paint, 40);
+      const streams = [];
+      const asked = [];
+      const set = [];
+      let can = {};
+      let refuse = null;
+      const camera = (g = w()) => {
+        // a window that may not use any camera has no mediaDevices at all
+        if (!g.navigator.mediaDevices)
+          g.Object.defineProperty(g.navigator, "mediaDevices", { value: {}, configurable: true });
+        g.navigator.mediaDevices.getUserMedia = async (want) => {
+          asked.push(want);
+          if (refuse) throw Object.assign(new Error(refuse), { name: refuse });
+          const s = cv.captureStream(25);
+          const q = s.getVideoTracks()[0];
+          q.getCapabilities = () => can;
+          q.applyConstraints = async (v) => void set.push(v.advanced[0]);
+          streams.push(s);
+          return s;
+        };
+        g.navigator.mediaDevices.enumerateDevices = async () => [
+          { kind: "videoinput", deviceId: "a" },
+          { kind: "audioinput", deviceId: "m" },
+        ];
+      };
+      const says = () => d().querySelector(".aim")?.innerText.trim();
+      const hint = (k, ms = 15000) => until(() => says() === T(k), `"${T(k)}", it says "${says()}"`, ms);
+      const number = () => +d().querySelector(".figure b")?.textContent;
+      const off = () => streams.every((s) => s.getTracks().every((q) => q.readyState === "ended"));
+      const open = async () => {
+        await go("measure");
+        await click(T("liveBtn"));
+        await until(() => d().querySelector(".live"), "the live camera");
+      };
+      await clear();
+      camera();
+      await open();
+      await hint("aimGood");
+      const n = await until(number, "the number");
+      say(Math.abs(n - 53) <= 4, "it counts while she aims", `about ${n}, the photo gives 53`);
+      say(
+        asked[0].video.facingMode.ideal === "environment" && asked[0].audio === false,
+        "it asks for the back camera, and for no sound",
+      );
+      const lines = d().querySelector(".live .lines");
+      const wide = d().querySelector(".lens").clientWidth;
+      const where = () => lines.style.transform.match(/-?[\d.]+(e-\d+)?/g).map(Number);
+      const drawn = () => {
+        const a = lines.getContext("2d").getImageData(0, 0, lines.width, lines.height).data;
+        let k = 0;
+        for (let i = 3; i < a.length; i += 4) k += a[i] > 200;
+        return k / (a.length / 4);
+      };
+      say(lines.style.opacity === "1" && drawn() > 0.02, "the lines lie on the cloth");
+      // 4% of the picture to the left, in a few small steps, as a hand would
+      for (let i = 1; i <= 8; i++) {
+        see = { ...see, x: first.x + (0.04 * first.size * i) / 8 };
+        await sleep(60);
+      }
+      // before the next count draws them afresh, or right after it
+      await sleep(40);
+      const [, , , , tx, ty] = where();
+      say(
+        Math.abs(ty) < 0.01 * wide &&
+          (Math.abs(tx + 0.04 * wide) < 0.012 * wide || Math.abs(tx) < 0.012 * wide),
+        "they move with it",
+        `${((100 * tx) / wide).toFixed(1)}% of the picture, the cloth moved 4%`,
+      );
+      say(lines.style.opacity === "1", "and are not lost on the way");
+      for (const [k, more] of [
+        ["aimDark", { dark: 0.9 }],
+        ["aimPoint", { wall: true }],
+        ["aimSharp", { soft: true }],
+        ["aimCut", { size: 560 }],
+        ["aimCloser", { size: 900, x: 600, y: 450, dark: 0, far: true }],
+      ]) {
+        if (more.far) {
+          // the same cloth four times smaller, side by side
+          const t = Object.assign(document.createElement("canvas"), { width: 1280, height: 960 });
+          const q = t.getContext("2d");
+          for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) q.drawImage(im, x * 256, y * 192, 256, 192);
+          const was = c.drawImage.bind(c);
+          c.drawImage = (src, ...a) => (src === im ? was(t, 0, 0) : was(src, ...a));
+        }
+        see = { ...first, ...more };
+        await hint(k);
+        say(!number(), T(k), "and no number");
+        delete c.drawImage;
+      }
+      see = { ...first };
+      await hint("aimGood");
+      await until(() => Math.abs(number() - 53) <= 4, "the number again");
+      say(true, "then it counts again", number());
+      w().Object.defineProperty(d(), "hidden", { value: true, configurable: true });
+      d().dispatchEvent(new (w().Event)("visibilitychange"));
+      say(off(), "the camera is off while the page can't be seen");
+      w().Object.defineProperty(d(), "hidden", { value: false, configurable: true });
+      d().dispatchEvent(new (w().Event)("visibilitychange"));
+      await hint("aimGood");
+      say(!off(), "and on again when she is back");
+      await click(T("takePhoto"));
+      await until(() => has(T("checkTitle")), "the check step");
+      await counted();
+      say(Math.abs(pill() - 53) <= 3, "the photo goes on to the check step", pill());
+      say(off(), "and the camera is off");
+
+      // once her speed is known, the price stands there too
+      await (await store()).put("speeds", { id: "s", perMin: 5, how: "typed", at: new Date().toISOString() });
+      can = { zoom: { min: 1, max: 8 }, torch: true, focusMode: ["manual", "continuous"] };
+      await open();
+      await hint("aimGood");
+      const p = price(number(), 5).ask;
+      say(d().querySelector(".figure").innerText.includes(rs(p)), "with her speed it says the price", rs(p));
+      const tool = (k) => d().querySelector(`.tools [aria-label="${T(k)}"]`);
+      say(set.at(-1).focusMode === "continuous" && !set.at(-1).torch, "the camera keeps the focus by itself");
+      tool("liveLamp").click();
+      await sleep(80);
+      say(
+        set.at(-1).torch === true && set.at(-1).focusMode === "continuous" && set.at(-1).zoom === 1,
+        "the lamp goes on, and focus and zoom stay",
+        JSON.stringify(set.at(-1)),
+      );
+      tool("liveZoom").click();
+      await sleep(80);
+      say(set.at(-1).zoom === 2 && set.at(-1).torch === true, "the camera's own zoom is used", "2×");
+      is(!!tool("liveOther"), false, "no button for another camera when there is only one");
+      await click(T("back"));
+      await until(() => has(T("photoTitle")), "the photo step");
+      say(off(), "going back turns the camera off");
+
+      // what can go wrong
+      for (const [name, k] of [
+        ["NotAllowedError", "liveBlocked"],
+        ["NotFoundError", "liveNone"],
+        ["NotReadableError", "liveBusy"],
+      ]) {
+        refuse = name;
+        await open();
+        await until(() => has(T(k)), T(k));
+        say(!!button(T("tryAgain")) && !button(T("takePhoto")), T(k));
+      }
+      refuse = null;
+      // a phone that saves power may want a tap before it plays the camera's picture
+      const V = w().HTMLMediaElement.prototype;
+      const play = V.play;
+      V.play = async () => {
+        throw Object.assign(new Error("a tap is needed"), { name: "NotAllowedError" });
+      };
+      await click(T("tryAgain"));
+      await until(() => button(T("liveTap")), "a button that starts the camera");
+      V.play = play;
+      await click(T("liveTap"));
+      await hint("aimGood");
+      say(true, "trying again works, also where the picture needs a tap");
+      const stick = [];
+      for (const L of ["en", "hi"]) {
+        lang = L;
+        (await store()).settings({ lang: L });
+        for (const W of [320, 390, 820, 1280]) {
+          await load([W, W < 500 ? 680 : 860]);
+          camera();
+          await open();
+          await hint("aimGood");
+          const D = d().documentElement;
+          const foot = d().querySelector(".aimfoot").getBoundingClientRect();
+          const bar = d().querySelector(".actbar").getBoundingClientRect();
+          if (D.scrollWidth > W) stick.push(`${L} ${W} too wide`);
+          if (foot.bottom > bar.top + 1) stick.push(`${L} ${W} number behind the buttons`);
+          if (bar.bottom > F.height + 1) stick.push(`${L} ${W} button below the screen`);
+        }
+      }
+      is(stick.join(", "), "", "everything fits on the screen, from 320 to 1280, in both languages");
+      lang = "en";
+      (await store()).settings({ lang });
+      await load();
+      if (w().navigator.mediaDevices) w().navigator.mediaDevices.getUserMedia = undefined;
+      await go("measure");
+      await until(() => has(T("photoTitle")), "the photo step");
+      say(!button(T("liveBtn")), "a browser that gives no camera shows no button for it");
+      clearInterval(timer);
+    },
     async hindi() {
       lang = "hi";
       await clear();

@@ -34,15 +34,19 @@ const ask = (msg, give, look) =>
 export const warm = () => ask({ warm: true });
 
 // photo: a canvas. area: {x, y, w, h} to count in (default: all of it). region: the chosen flower, from
-// regionOf() or regionFrom().
-export async function count(photo, { area, region = null, from = 0, maps = false, thr, look } = {}) {
+// regionOf() or regionFrom(). middle: for the live camera. "one" counts the flower nearest the middle and says
+// where it is (box), "all" counts everything.
+export async function count(
+  photo,
+  { area, region = null, from = 0, maps = false, middle = "", thr, look } = {},
+) {
   const b = area || { x: 0, y: 0, w: photo.width, h: photo.height };
   const x = Math.max(0, Math.floor(b.x));
   const y = Math.max(0, Math.floor(b.y));
   const w = Math.min(photo.width - x, Math.ceil(b.w));
   const h = Math.min(photo.height - y, Math.ceil(b.h));
   const px = photo.getContext("2d", { willReadFrequently: true }).getImageData(x, y, w, h).data.buffer;
-  return ask({ px, w, h, box: { x, y }, region, from, maps, thr }, [px], look);
+  return ask({ px, w, h, box: { x, y }, region, from, maps, middle, thr }, [px], look);
 }
 
 // A box with some room around it, for a closer second look at one flower.

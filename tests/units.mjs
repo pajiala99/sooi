@@ -395,6 +395,9 @@ test("the back of a cloth is not cut into flowers", () => {
   assert.equal(C.apart(g(9)), false);
   assert.equal(C.apart(g(2, 1)), false);
   assert.equal(C.apart([]), false);
+  // seen on a photo of the back: one chance group of 12, and nearly all the others alone or in pairs
+  assert.equal(C.apart(g(12, 7, 7, 7, ...Array(40).fill(2), ...Array(45).fill(1))), true);
+  assert.equal(C.apart(g(39, 4, 4, 4, 3, 2, 1)), false, "one flower, and the edges of others");
 });
 test("turn between two lines", () => {
   assert.ok(Math.abs(C.turn(0.1, Math.PI - 0.1) - 0.2) < 1e-9);
@@ -859,5 +862,118 @@ test("the front page, the README and the tech note give the same figures, and th
       "0.6 MB",
     ])
       assert.ok(plain(f).includes(v), `${f}: ${v}`);
+});
+
+// ---- the live camera ----
+const A = await import("../engine/aim.js");
+const G = await import("../engine/align.js");
+// A made-up cloth whose brightness is known everywhere, so that it can be moved, turned and sized exactly.
+const patch = (seed) => {
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const blobs = Array.from({ length: 70 }, () => [
+    r() * 1.6 - 0.8,
+    r() * 1.6 - 0.8,
+    0.02 + r() * 0.05,
+    r() - 0.5,
+  ]);
+  return (x, y) => {
+    let v = 110;
+    for (const [a, b, s, k] of blobs) {
+      const d = ((x - a) ** 2 + (y - b) ** 2) / (s * s);
+      if (d < 12) v += 130 * k * Math.exp(-d);
+    }
+    return v;
+  };
+};
+// what the camera sees when the cloth has moved as T says
+const camera = (cloth, T, bright = 1) => {
+  const g = new Float32Array(A.N * A.N);
+  const at = (i) => (i + 0.5) / A.N - 0.5;
+  for (let j = 0; j < A.N; j++)
+    for (let i = 0; i < A.N; i++) g[j * A.N + i] = bright * cloth(...G.back(T, at(i), at(j)));
+  return g;
+};
+const hand = (k) => {
+  const s = 1 + 0.12 * k;
+  const a = 0.14 * k;
+  return { a: s * Math.cos(a), b: s * Math.sin(a), x: 0.11 * k, y: -0.08 * k };
+};
+test("the lines stay on the cloth while the hand moves", () => {
+  const cloth = patch(11);
+  const where = A.follow(camera(cloth, G.SAME));
+  let worst = 0;
+  for (let i = 1; i <= 24; i++) {
+    const T = hand(i / 24);
+    const got = where(camera(cloth, T, 1 + 0.2 * Math.sin(i)));
+    assert.ok(got, "lost at step " + i);
+    for (const [x, y] of [
+      [0.3, 0.3],
+      [-0.3, 0.3],
+      [0, 0],
+    ]) {
+      const [a, b] = G.move(T, x, y);
+      const [c, d] = G.move(got, x, y);
+      worst = Math.max(worst, Math.hypot(a - c, b - d));
+    }
+  }
+  assert.ok(worst < 0.003, `off by ${(worst * 100).toFixed(2)}% of the picture`);
+});
+test("and it says so when the cloth is gone", () => {
+  const where = A.follow(camera(patch(11), G.SAME));
+  assert.equal(where(camera(patch(99), G.SAME)), null);
+  assert.equal(A.follow(new Float32Array(A.N * A.N).fill(90))(new Float32Array(A.N * A.N).fill(90)), null);
+  assert.ok(A.busy(camera(patch(11), G.SAME)) > A.AIM.plain);
+  assert.equal(A.light(new Float32Array(9).fill(40)), 40);
+});
+test("two moves one after the other", () => {
+  const [p, q] = [hand(0.7), hand(-0.4)];
+  const both = A.chain(p, q);
+  const one = G.move(q, ...G.move(p, 0.2, -0.3));
+  G.move(both, 0.2, -0.3).forEach((v, i) => assert.ok(Math.abs(v - one[i]) < 1e-9));
+  assert.ok(A.drift(p, p) === 0 && A.drift(p, q) > 0.1);
+});
+test("what the live camera tells her", () => {
+  const side = 1000;
+  const got = { flag: "ok", count: 53, scale: 0.5, width: 10, box: { x: 200, y: 200, w: 600, h: 600 } };
+  const say = (more, got2 = {}) => A.advice({ side, got: { ...got, ...got2 }, ...more });
+  assert.equal(say({}), "good");
+  assert.equal(say({}, { flag: "check" }), "good");
+  assert.equal(say({ dark: true, moving: true }), "dark");
+  assert.equal(say({ moving: true }), "still");
+  assert.equal(A.advice({ got: null }), "look");
+  assert.equal(say({}, { flag: "none", box: null }), "point");
+  assert.equal(say({}, { flag: "none", hazy: true }), "sharp");
+  assert.equal(say({}, { flag: "blur" }), "sharp");
+  assert.equal(say({}, { flag: "far" }), "closer");
+  assert.equal(say({}, { width: 2.5 }), "closer", "thread 5 pixels wide");
+  assert.equal(say({}, { box: { x: 0, y: 200, w: 600, h: 600 } }), "cut");
+  assert.equal(say({}, { box: { x: 500, y: 200, w: 500, h: 600 } }), "cut");
+  assert.equal(say({}, { flag: "tight" }), "tight");
+  assert.equal(say({}, { box: null }), "good", "the back of the cloth: there is no flower to cut off");
+  // every one of them has words
+  for (const k of "Dark Still Look Point Closer Sharp Cut Tight Good".split(" "))
+    assert.ok(W.W["aim" + k], k);
+});
+test("one odd answer does not change the number", () => {
+  assert.equal(A.settle([51, 53, 90, 52, 53]), 53);
+  assert.equal(A.settle([5, 5, 51, 53, 52, 52, 53]), 52, "only the newest five");
+  const was = { box: {} };
+  assert.equal(A.fits({ count: 5, box: {} }, was, [53, 52]), false);
+  assert.equal(A.fits({ count: 56, box: {} }, was, [53, 52]), true);
+  assert.equal(A.fits({ count: 53, box: null }, was, [53, 52]), false, "a flower, then the whole picture");
+  assert.equal(A.fits({ count: 5, box: {} }, null, []), true);
+});
+test("it looks only at the flower, and sees when the flower goes on", () => {
+  const box = { x: 300, y: 350, w: 400, h: 300 };
+  const a = A.around(box, G.SAME, 1000);
+  assert.deepEqual(Object.values(a).map(Math.round), [240, 290, 520, 420]);
+  const moved = A.around(box, { ...G.SAME, x: 0.1 }, 1000);
+  assert.equal(Math.round(moved.x), 340);
+  assert.equal(A.around(box, { ...G.SAME, x: 0.3 }, 1000), null, "no longer in the middle");
+  assert.equal(A.around({ x: 20, y: 20, w: 950, h: 950 }, G.SAME, 1000), null, "fills the picture");
+  assert.equal(A.spills(box, a, 1000), false);
+  assert.equal(A.spills({ ...box, x: a.x }, a, 1000), true);
+  assert.equal(A.spills({ x: 0, y: 10, w: 300, h: 300 }, { x: 0, y: 0, w: 400, h: 400 }, 1000), false);
+  assert.equal(A.spills(box, null, 1000), false);
 });
 console.log(`${n} checks passed`);

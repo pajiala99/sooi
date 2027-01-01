@@ -18,7 +18,7 @@ Put the phone and the computer on the same Wi-Fi, then:
 python3 server.py --lan
 ```
 
-It prints an address such as `http://192.168.1.5:8795`. Open that on the phone. Photos, counting, video, prices and papers all work. Three things need a proper https address, so they work only on the online copy: the offline copy, "Add to Home screen", and the Share button.
+It prints an address such as `http://192.168.1.5:8795`. Open that on the phone. Photos, counting, video, prices and papers all work. Four things need a proper https address, so they work only on the online copy: the live camera, the offline copy, "Add to Home screen", and the Share button.
 
 If the page doesn't open, a Mac may be asking whether Python may accept connections. Allow it.
 
@@ -72,6 +72,12 @@ The key for Sarvam's voice stays on your own machine, so the online copy always 
 8. **Group**, then **Show a sample group**: what each order really pays for a day, against the lowest legal wage.
 
 On the online copy, turn the Wi-Fi off before step 1. It still works.
+
+With a real piece of embroidery in hand, start with the live camera on a phone, on the online copy: **Measure a flower**, then **Live camera**. Hold the phone about a hand's width above one flower. The lines and the number appear while you aim, and they stay on the cloth when the hand moves a little. Cover the flower or tilt the phone away, and it says what is wrong. **Take a photo** goes on to step 2. If a speed was saved before, the price stands next to the number.
+
+- Too small or not sharp: no phone sees clearly from very near. Hold it higher and press the zoom button (1×) until the flower fills the corners.
+- The camera of a laptop is made for faces. It works only for thick thread, held so near that the flower fills the picture.
+- It asks whether it may use the camera. If someone said no by mistake, it can be changed in the browser's settings for the page.
 
 If someone brings their own cloth:
 

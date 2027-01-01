@@ -151,7 +151,7 @@ async function see(px, w, h, s, box = { x: 0, y: 0, w, h }) {
   return { o, H, W };
 }
 
-async function count({ id, px, w, h, box, region, from, maps, thr }) {
+async function count({ id, px, w, h, box, region, from, maps, middle, thr }) {
   await ready();
   px = new Uint8ClampedArray(px);
   const t0 = performance.now();
@@ -165,8 +165,23 @@ async function count({ id, px, w, h, box, region, from, maps, thr }) {
     h,
     from,
     thr,
+    middle,
   );
   rules.tint(r, px, w, h);
+  let thread = null;
+  if (maps || middle) {
+    const n = r.H * r.W;
+    const data = new Uint8Array(n);
+    for (let k = 0; k < n; k++) data[k] = r.o[5 * n + k] * 255;
+    thread = { data, H: r.H, W: r.W, s: r.scale / 2 };
+  }
+  // the live camera wants its answer from this one look: the flower nearest the middle, or all there is
+  if (middle) {
+    const groups = rules.flowers(r.marks, thread);
+    const one = middle === "one" && !rules.apart(groups) && rules.middleFlower(groups, w, h);
+    const there = r.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y }));
+    region = one ? rules.regionOf(there, one.idx, box.x + w, box.y + h) : null;
+  }
   let j = rules.judge(r, box, region);
   // then the first counter has to do, and she is asked to look
   if (region?.drawn)
@@ -188,15 +203,9 @@ async function count({ id, px, w, h, box, region, from, maps, thr }) {
     threads: ort.env.wasm.numThreads,
   };
   out.marks = j.marks.map((m) => ({ ...m, x: m.x + box.x, y: m.y + box.y }));
-  const give = [];
-  if (maps) {
-    const n = r.H * r.W;
-    const th = new Uint8Array(n);
-    for (let k = 0; k < n; k++) th[k] = r.o[5 * n + k] * 255;
-    out.thread = { data: th, H: r.H, W: r.W, s: r.scale / 2 };
-    give.push(th.buffer);
-  }
-  self.postMessage({ id, done: out }, give);
+  if (middle) out.box = region && rules.boxOf(region);
+  if (maps) out.thread = thread;
+  self.postMessage({ id, done: out }, maps ? [thread.data.buffer] : []);
 }
 
 self.onmessage = ({ data }) => {

@@ -89,8 +89,8 @@ export const STEPS = [
     on: /^measure/,
     a: ["Now your own cloth", "अब अपना कपड़ा"],
     b: [
-      "Photograph any hand embroidery from straight above, in daylight, so close that one flower fills the photo. If Sooi can't tell the stitches apart, it says so.",
-      "हाथ की किसी भी कढ़ाई की फ़ोटो ठीक ऊपर से लीजिए, दिन की रोशनी में, इतने पास से कि एक फूल से पूरी फ़ोटो भर जाए। टाँके अलग न दिखें तो सुई साफ़ कह देगी।",
+      "Photograph any hand embroidery from straight above, in daylight, so close that one flower fills the photo. Or press {liveBtn}, and Sooi counts while you aim. If it can't tell the stitches apart, it says so.",
+      "हाथ की किसी भी कढ़ाई की फ़ोटो ठीक ऊपर से लीजिए, दिन की रोशनी में, इतने पास से कि एक फूल से पूरी फ़ोटो भर जाए। या {liveBtn} दबाइए, सुई साथ-साथ गिनेगी। टाँके अलग न दिखें तो वह साफ़ कह देगी।",
     ],
   },
 ];
