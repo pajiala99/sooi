@@ -467,6 +467,12 @@
       await click(T("keep"));
       await until(() => has(T("recount")), "the saved flower");
       say(has(T("fromBack")), "the record says it was counted from the back");
+      // 57 stitches, drawn by model/synth.py. Up to version 10 it took many of them apart and found 84
+      await clear();
+      await go("measure");
+      await give("running.jpg");
+      await counted();
+      say(near(pill(), 57, 0.1), "loose stitches, as in running stitch, are counted once each", `${pill()} of 57`);
       const R = await (await fetch("shawl-back.json")).json();
       await clear();
       await go("measure/sample/3");
