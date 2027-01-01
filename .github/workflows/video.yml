@@ -1,0 +1,41 @@
+# Reads 30 drawn sewing videos in Safari's engine with the old and the new counter, on GitHub's Macs. Only on this branch, which is deleted afterwards.
+name: videos in safari engine
+on:
+  push:
+    branches: [try-video]
+permissions:
+  contents: read
+jobs:
+  video:
+    name: ${{ matrix.ref }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [running-stitch, main]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: tool
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy opencv-python-headless scikit-image==0.25.0
+      - run: swiftc -O -o webkit tool/tests/webkit.swift 2>&1 | grep -v warning | tail -5; ls -la webkit; sw_vers
+      - name: Draw the videos
+        run: |
+          mkdir -p app/data/video && cd app/model
+          seq 66 95 | xargs -P 3 -I{} python3 sewing.py ../data/video/v{}.mp4 --seed {} --vary
+          ls ../data/video/*.mp4 | wc -l
+      - name: Read them
+        run: |
+          (cd app && PYTHONUNBUFFERED=1 python3 server.py --tests > ../server.txt 2>&1) &
+          sleep 3
+          SILENT=1 ./webkit "http://localhost:8795/tests/video.html?report&v=$(seq -s, 66 95 | sed 's/,$//')" 1800 > out.txt 2>&1 || true
+          grep -E "START|video [0-9]+:|END|ERROR" server.txt | sed 's/^/READ /' || true
+          head -3 out.txt; grep '^SUM' out.txt || true
