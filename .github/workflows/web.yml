@@ -1,0 +1,35 @@
+# The places on photos by other people, with the old and the new counter. Only on this branch, which is deleted afterwards.
+name: photos from the web
+on:
+  push:
+    branches: [try-web]
+permissions:
+  contents: read
+jobs:
+  web:
+    name: ${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        ref: [running-stitch, main]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: tool
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Count the places
+        run: |
+          cp tool/tests/sets_try.mjs app/tests/
+          cd app
+          python3 server.py --tests > /dev/null 2>&1 &
+          sleep 2
+          node tests/sets_try.mjs back sealed open round | sed 's/^/SET /'
